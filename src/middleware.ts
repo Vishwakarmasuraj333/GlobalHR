@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 
 const ADMIN_PREFIXES = ["/admin"];
-const AUTH_REQUIRED_PREFIXES = ["/dashboard", "/admin"];
+const AUTH_REQUIRED_PREFIXES = ["/dashboard", "/admin", "/hrms"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -45,5 +45,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/hrms/:path*"],
 };

@@ -86,6 +86,13 @@ export default async function DashboardPage({
           </div>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/hrms"
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue px-4 py-2 text-xs font-semibold text-white hover:bg-brand-blue-hover"
+            >
+              Enterprise HRMS
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
             {isAdminRole(user.role.slug) && (
               <Link
                 href="/admin"

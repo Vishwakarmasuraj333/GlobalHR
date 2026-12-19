@@ -186,6 +186,12 @@ export default async function AdminPage() {
 
           <div className="flex items-center gap-3">
             <Link
+              href="/hrms"
+              className="hidden sm:inline-flex rounded-full bg-brand-blue px-4 py-2 text-xs font-semibold text-white hover:bg-brand-blue-hover"
+            >
+              Enterprise HRMS
+            </Link>
+            <Link
               href="/dashboard"
               className="hidden sm:inline-flex rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold text-brand-charcoal hover:bg-slate-50"
             >
