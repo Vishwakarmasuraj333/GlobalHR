@@ -326,8 +326,8 @@ async function main() {
   }
 
   // Seed sample HR Manager trial org, Partner, Vendor, Support & Contact enquiry for rich verification
-  const hrEmail = "hr.demo@acme-corp.local";
-  const hrHash = await bcrypt.hash("DemoHR!2026", 12);
+  const hrEmail = (process.env.SEED_HR_EMAIL || "hr.demo@acme-corp.local").toLowerCase();
+  const hrHash = await bcrypt.hash(process.env.SEED_HR_PASSWORD || "DemoHR!2026", 12);
   const acmeOrg = await prisma.organization.upsert({
     where: { slug: "acme-corp" },
     update: {},
@@ -402,8 +402,8 @@ async function main() {
   }
 
   // Partner demo account
-  const partnerEmail = "partner@horizonhr.local";
-  const partnerHash = await bcrypt.hash("Partner!2026", 12);
+  const partnerEmail = (process.env.SEED_PARTNER_EMAIL || "partner@horizonhr.local").toLowerCase();
+  const partnerHash = await bcrypt.hash(process.env.SEED_PARTNER_PASSWORD || "Partner!2026", 12);
   const partnerUser = await prisma.user.upsert({
     where: { email: partnerEmail },
     update: {},

@@ -121,7 +121,7 @@ test.describe("Global HR End-to-End Flows", () => {
     await page.getByPlaceholder("Enter your password").fill("ChangeMe!2026");
     await page.getByRole("button", { name: "Sign In" }).click();
     await expect(page).toHaveURL(/\/admin/);
-    await expect(page.getByText("Platform Administration")).toBeVisible();
+    await expect(page.getByText("Platform Administration").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Sign Out" }).click();
     await expect(page).toHaveURL(/\/login/);
