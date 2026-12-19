@@ -164,7 +164,7 @@ export function HrmsShell({
         <p className="mt-0.5 truncate text-sm font-bold text-white">{orgName}</p>
       </div>
 
-      <nav aria-label="HRMS Navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav aria-label="HRMS Navigation" className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1">
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const active =
@@ -209,9 +209,9 @@ export function HrmsShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F3F6F9]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block sticky top-0 h-screen">
+    <div className="min-h-screen bg-[#F3F6F9]">
+      {/* Desktop Fixed Full-Height Sidebar */}
+      <aside className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 h-dvh">
         {SidebarContent}
       </aside>
 
@@ -223,14 +223,14 @@ export function HrmsShell({
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 z-50 h-dvh w-72 max-w-[85vw] shadow-2xl">
             {SidebarContent}
           </aside>
         </div>
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 min-h-screen flex-col lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 sm:px-6 backdrop-blur-md">
           <div className="flex items-center gap-3 min-w-0">
             <button

@@ -534,6 +534,9 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
     setMobileMenuOpen(false);
     setProfileOpen(false);
     setNotifOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
     if (id === "health" && !healthResult) {
       void runHealthProbe();
     }
@@ -844,10 +847,10 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
           )}
         </div>
 
-        {/* Navigation Groups */}
+        {/* Navigation Groups (middle scrollable area) */}
         <nav
           aria-label="Admin Navigation"
-          className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5"
+          className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-3.5"
         >
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
@@ -900,53 +903,53 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
               </div>
             </div>
           ))}
-
-          {/* QUICK ACCESS */}
-          <div className="pt-2.5 border-t border-[#17365A]">
-            {!compact && (
-              <p className="px-2.5 mb-1 text-[10px] font-semibold tracking-[0.08em] text-slate-400">
-                QUICK ACCESS
-              </p>
-            )}
-            <div className="space-y-0.5">
-              <Link
-                href="/hrms"
-                title={compact ? "Enterprise HRMS" : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#17365A] hover:text-white transition-colors",
-                  compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
-                )}
-              >
-                <Briefcase className="h-4 w-4 shrink-0" />
-                {!compact && <span className="truncate">Enterprise HRMS</span>}
-              </Link>
-              <Link
-                href="/dashboard"
-                title={compact ? "My Workspace" : undefined}
-                className={cn(
-                  "flex items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#17365A] hover:text-white transition-colors",
-                  compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
-                )}
-              >
-                <Home className="h-4 w-4 shrink-0" />
-                {!compact && <span className="truncate">My Workspace</span>}
-              </Link>
-              <button
-                type="button"
-                disabled={signingOut}
-                onClick={handleSignOut}
-                title={compact ? "Sign Out" : undefined}
-                className={cn(
-                  "flex w-full items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-red-500/20 hover:text-red-200 transition-colors disabled:opacity-50",
-                  compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
-                )}
-              >
-                <LogOut className="h-4 w-4 shrink-0" />
-                {!compact && <span>{signingOut ? "Signing out..." : "Sign Out"}</span>}
-              </button>
-            </div>
-          </div>
         </nav>
+
+        {/* Pinned Bottom QUICK ACCESS (always visible even on short laptop screens) */}
+        <div className="shrink-0 border-t border-[#17365A] bg-[#0D1E33] px-2.5 py-2.5">
+          {!compact && (
+            <p className="px-2.5 mb-1 text-[10px] font-semibold tracking-[0.08em] text-slate-400">
+              QUICK ACCESS
+            </p>
+          )}
+          <div className="space-y-0.5">
+            <Link
+              href="/hrms"
+              title={compact ? "Enterprise HRMS" : undefined}
+              className={cn(
+                "flex items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#17365A] hover:text-white transition-colors",
+                compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
+              )}
+            >
+              <Briefcase className="h-4 w-4 shrink-0" />
+              {!compact && <span className="truncate">Enterprise HRMS</span>}
+            </Link>
+            <Link
+              href="/dashboard"
+              title={compact ? "My Workspace" : undefined}
+              className={cn(
+                "flex items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-[#17365A] hover:text-white transition-colors",
+                compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
+              )}
+            >
+              <Home className="h-4 w-4 shrink-0" />
+              {!compact && <span className="truncate">My Workspace</span>}
+            </Link>
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={handleSignOut}
+              title={compact ? "Sign Out" : undefined}
+              className={cn(
+                "flex w-full items-center rounded-lg text-[13px] font-medium text-slate-300 hover:bg-red-500/20 hover:text-red-200 transition-colors disabled:opacity-50",
+                compact ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-1.5"
+              )}
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!compact && <span>{signingOut ? "Signing out..." : "Sign Out"}</span>}
+            </button>
+          </div>
+        </div>
       </div>
     );
   };
@@ -954,11 +957,11 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
   const activeMeta = SECTION_META[section];
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] text-[#172B45] flex">
-      {/* Desktop Fixed Collapsible Sidebar */}
+    <div className="min-h-screen bg-[#F5F7FB] text-[#172B45]">
+      {/* Desktop Fixed Full-Height Sidebar (never clips or scrolls away) */}
       <aside
         className={cn(
-          "hidden lg:block shrink-0 sticky top-0 h-screen transition-[width] duration-200 ease-out border-r border-[#17365A]",
+          "hidden lg:block fixed inset-y-0 left-0 z-40 h-dvh transition-[width] duration-200 ease-out border-r border-[#17365A]",
           sidebarCollapsed ? "w-[72px]" : "w-[260px]"
         )}
       >
@@ -973,14 +976,19 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 z-50 h-dvh w-[272px] max-w-[85vw] shadow-2xl">
             {renderSidebarContent(true)}
           </aside>
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Main Content Area offset for fixed sidebar */}
+      <div
+        className={cn(
+          "flex min-w-0 min-h-screen flex-col transition-[padding] duration-200 ease-out",
+          sidebarCollapsed ? "lg:pl-[72px]" : "lg:pl-[260px]"
+        )}
+      >
         {/* Sticky Enterprise Top Header */}
         <header className="sticky top-0 z-30 h-16 border-b border-[#E2E8F0] bg-white px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -2141,18 +2149,18 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                   <table className="w-full min-w-[780px] text-left text-xs">
                     <thead className="bg-[#F5F7FB] border-b border-[#E2E8F0] text-[10px] uppercase text-[#64748B]">
                       <tr>
-                        <th className="py-3 px-4">Permission Key</th>
+                        <th className="sticky left-0 z-10 bg-[#F5F7FB] py-3 px-4 border-r border-[#E2E8F0]">Permission Key</th>
                         {data.roles.map((r) => (
-                          <th key={r.id} className="py-3 px-2 text-center">{r.slug}</th>
+                          <th key={r.id} className="py-3 px-2.5 text-center whitespace-nowrap">{r.slug.replace("_", " ")}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E8F0]">
                       {data.permissions.map((perm) => (
-                        <tr key={perm.id} className="hover:bg-[#F5F7FB]/50">
-                          <td className="py-2.5 px-4 font-mono text-[11px] text-[#172B45]">{perm.key}</td>
+                        <tr key={perm.id} className="group hover:bg-[#F5F7FB]/60">
+                          <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5F7FB] py-2.5 px-4 font-mono text-[11px] text-[#172B45] border-r border-[#E2E8F0] whitespace-nowrap">{perm.key}</td>
                           {data.roles.map((r) => (
-                            <td key={r.id} className="py-2.5 px-2 text-center">
+                            <td key={r.id} className="py-2.5 px-2.5 text-center">
                               {r.permissionKeys.includes(perm.key) ? (
                                 <CheckCircle2 className="h-4 w-4 text-emerald-600 inline-block" />
                               ) : (

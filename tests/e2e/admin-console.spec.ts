@@ -68,14 +68,27 @@ test.describe("Enterprise Admin Console Redesign Verification", () => {
       expect(overflow, `Overflow on admin section: ${label}`).toBe(false);
     }
 
+    // Verify fixed sidebar stays full-height and Sign Out stays visible when scrolled down on tall Roles matrix
+    await nav.getByRole("button", { name: "Roles & Permissions" }).click();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(200);
+    const sidebarBox = await page.locator("aside").first().boundingBox();
+    expect(sidebarBox?.y, "Sidebar must stay pinned to top=0 when scrolled").toBe(0);
+    expect(sidebarBox?.height, "Sidebar must remain full viewport height (900px)").toBe(900);
+    await expect(page.getByRole("button", { name: "Sign Out" })).toBeVisible();
+    await page.screenshot({
+      path: "test-results/admin-roles-scrolled.png",
+      fullPage: false,
+    });
+
     // Verify System Health live probe returns HTTP 200
     await nav.getByRole("button", { name: "System Health" }).click();
     await expect(page.getByText("GET /api/health")).toBeVisible();
     await expect(page.getByText(/HTTP 200 · \d+ms/)).toBeVisible();
     await expect(page.getByText("HTTP 200", { exact: true })).toBeVisible();
 
-    // Check HRMS link works from Quick Access
-    await nav.getByRole("link", { name: "Enterprise HRMS" }).click();
+    // Check HRMS link works from pinned Quick Access footer inside sidebar
+    await page.locator("aside").first().getByRole("link", { name: "Enterprise HRMS" }).click();
     await expect(page).toHaveURL(/\/hrms/);
 
     expect(consoleErrors, `Console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
