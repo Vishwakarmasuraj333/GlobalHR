@@ -1,0 +1,85 @@
+import Image from "next/image";
+import { LayoutGrid, Lock, Route } from "lucide-react";
+import { DeviceMockup } from "@/components/home/DeviceMockup";
+
+const HIGHLIGHTS = [
+  {
+    icon: LayoutGrid,
+    title: "Full reporting and visibility",
+    description:
+      "All the analysis tools you'll need to better nurture and align talent with business needs.",
+  },
+  {
+    icon: Lock,
+    title: "Secure and reliable",
+    description:
+      "Gain total peace of mind with a single, secure storage place for all your HR documents.",
+  },
+  {
+    icon: Route,
+    title: "Your HR, your way",
+    description: "The perfect fit for your growing organisation.",
+  },
+];
+
+export function PowerfulSection() {
+  return (
+    <section
+      className="relative w-full overflow-hidden py-16 sm:py-20 text-white"
+      aria-labelledby="powerful-heading"
+    >
+      {/* Dark corporate office background */}
+      <Image
+        src="/images/powerful-bg.jpg"
+        alt="Modern corporate workspace backdrop"
+        fill
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+      <div
+        className="absolute inset-0 bg-[#2E353A]/85"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <h2
+            id="powerful-heading"
+            className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white"
+          >
+            Powerful yet simple
+          </h2>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
+          {/* Left: Multi-device Global HR blue analytics mockup */}
+          <div className="order-2 lg:order-1 flex justify-center lg:justify-start">
+            <DeviceMockup variant="blue" />
+          </div>
+
+          {/* Right: Feature descriptions */}
+          <div className="order-1 lg:order-2 space-y-8 max-w-lg mx-auto lg:mx-0">
+            {HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center text-white">
+                    <Icon className="h-9 w-9" strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-200 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

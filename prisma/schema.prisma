@@ -1,0 +1,440 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// Enums
+// =============================================================================
+
+enum RoleSlug {
+  SUPER_ADMIN
+  ADMIN
+  HR_MANAGER
+  EMPLOYEE
+  VENDOR
+  SUPPORT
+  PARTNER
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING_VERIFICATION
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum OrganizationStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CHURNED
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum TrialStatus {
+  ACTIVE
+  CONVERTED
+  EXPIRED
+  CANCELLED
+}
+
+enum RegistrationType {
+  TRIAL
+  STANDARD
+  VENDOR
+  SUPPORT
+  PARTNER
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  ARCHIVED
+}
+
+// =============================================================================
+// RBAC Models
+// =============================================================================
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  slug        RoleSlug         @unique
+  name        String           @db.VarChar(80)
+  description String?          @db.Text
+  isSystem    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique @db.VarChar(100)
+  name        String           @db.VarChar(120)
+  module      String           @db.VarChar(60)
+  description String?          @db.Text
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  roles       RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(uuid()) @db.Uuid
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  createdAt    DateTime   @default(now())
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+// =============================================================================
+// Users & Organizations
+// =============================================================================
+
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String     @unique @db.VarChar(255)
+  name            String     @db.VarChar(150)
+  passwordHash    String     @db.VarChar(255)
+  phone           String?    @db.VarChar(40)
+  jobTitle        String?    @db.VarChar(120)
+  status          UserStatus @default(PENDING_VERIFICATION)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  roleId          String     @db.Uuid
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  role                    Role                     @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  memberships             OrganizationMember[]
+  registrations           Registration[]
+  vendorProfile           Vendor?
+  supportProfile          SupportAccount?
+  partnerProfile          Partner?
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+  auditLogs               AuditLog[]
+
+  @@index([roleId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Organization {
+  id        String             @id @default(uuid()) @db.Uuid
+  name      String             @db.VarChar(180)
+  slug      String             @unique @db.VarChar(200)
+  industry  String?            @db.VarChar(100)
+  size      String?            @db.VarChar(60)
+  website   String?            @db.VarChar(255)
+  status    OrganizationStatus @default(TRIAL)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  members       OrganizationMember[]
+  trials        Trial[]
+  subscriptions Subscription[]
+  registrations Registration[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  memberRole     RoleSlug     @default(EMPLOYEE)
+  isPrimary      Boolean      @default(false)
+  joinedAt       DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+// =============================================================================
+// Billing, Plans, Trials & Subscriptions
+// =============================================================================
+
+model Plan {
+  id                 String         @id @default(uuid()) @db.Uuid
+  slug               String         @unique @db.VarChar(80)
+  name               String         @db.VarChar(120)
+  tagline            String?        @db.VarChar(255)
+  description        String?        @db.Text
+  // Nullable when pricing is custom/quote-only (never invent undocumented prices)
+  monthlyPriceCents  Int?
+  yearlyPriceCents   Int?
+  currency           String         @default("USD") @db.VarChar(10)
+  isCustomPricing    Boolean        @default(false)
+  isTrialPlan        Boolean        @default(false)
+  trialDurationDays  Int            @default(14)
+  maxEmployees       Int?
+  features           String[]       @default([])
+  isActive           Boolean        @default(true)
+  isHighlighted      Boolean        @default(false)
+  sortOrder          Int            @default(0)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  subscriptions      Subscription[]
+  trials             Trial[]
+
+  @@index([isActive, sortOrder])
+  @@map("plans")
+}
+
+model Trial {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  planId         String       @db.Uuid
+  contactName    String       @db.VarChar(150)
+  contactEmail   String       @unique @db.VarChar(255)
+  companyName    String       @db.VarChar(180)
+  sourceForm     String       @default("hero") @db.VarChar(50)
+  status         TrialStatus  @default(ACTIVE)
+  startedAt      DateTime     @default(now())
+  expiresAt      DateTime
+  convertedAt    DateTime?
+  notes          String?      @db.Text
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan           Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([status, expiresAt])
+  @@index([createdAt])
+  @@map("trials")
+}
+
+model Subscription {
+  id                   String             @id @default(uuid()) @db.Uuid
+  organizationId       String             @db.Uuid
+  planId               String             @db.Uuid
+  status               SubscriptionStatus @default(TRIALING)
+  billingInterval      BillingInterval    @default(MONTHLY)
+  currentPeriodStart   DateTime           @default(now())
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean            @default(false)
+  cancelledAt          DateTime?
+  externalCustomerId   String?            @db.VarChar(255)
+  externalSubId        String?            @unique @db.VarChar(255)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan                 Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([planId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+// =============================================================================
+// Registrations & Partner Ecosystem
+// =============================================================================
+
+model Registration {
+  id             String             @id @default(uuid()) @db.Uuid
+  type           RegistrationType   @default(TRIAL)
+  status         RegistrationStatus @default(PENDING)
+  name           String             @db.VarChar(150)
+  email          String             @db.VarChar(255)
+  companyName    String?            @db.VarChar(180)
+  sourceForm     String             @default("hero") @db.VarChar(50)
+  metadata       Json?
+  ipAddress      String?            @db.VarChar(64)
+  userAgent      String?            @db.VarChar(500)
+  userId         String?            @db.Uuid
+  organizationId String?            @db.Uuid
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  user           User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organization   Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([type, status])
+  @@index([createdAt])
+  @@map("registrations")
+}
+
+model Vendor {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @unique @db.Uuid
+  companyName  String            @db.VarChar(180)
+  contactPhone String?           @db.VarChar(40)
+  website      String?           @db.VarChar(255)
+  category     String?           @db.VarChar(100)
+  description  String?           @db.Text
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("vendors")
+}
+
+model SupportAccount {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @unique @db.Uuid
+  companyName  String?           @db.VarChar(180)
+  specialty    String?           @db.VarChar(120)
+  contactPhone String?           @db.VarChar(40)
+  experience   String?           @db.Text
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("support_accounts")
+}
+
+model Partner {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @unique @db.Uuid
+  companyName  String            @db.VarChar(180)
+  partnerCode  String            @unique @db.VarChar(40)
+  region       String?           @db.VarChar(100)
+  website      String?           @db.VarChar(255)
+  contactPhone String?           @db.VarChar(40)
+  notes        String?           @db.Text
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@map("partners")
+}
+
+// =============================================================================
+// Contact, Tokens & Audit Logs
+// =============================================================================
+
+model ContactMessage {
+  id        String        @id @default(uuid()) @db.Uuid
+  fullName  String        @db.VarChar(150)
+  email     String        @db.VarChar(255)
+  company   String?       @db.VarChar(180)
+  subject   String        @db.VarChar(200)
+  message   String        @db.Text
+  status    ContactStatus @default(NEW)
+  ipAddress String?       @db.VarChar(64)
+  adminNote String?       @db.Text
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("contact_messages")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(255)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(255)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(120)
+  entityType String   @db.VarChar(80)
+  entityId   String?  @db.VarChar(100)
+  details    Json?
+  ipAddress  String?  @db.VarChar(64)
+  userAgent  String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

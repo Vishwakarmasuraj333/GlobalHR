@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-white text-brand-charcoal antialiased;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #23a7df;
+    outline-offset: 2px;
+  }
+}
+
+/* Vertical floating tabs matching the original Global HR right edge controls */
+.floating-edge-tab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Subtle glossy highlight on device screens */
+.device-screen-glare {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0) 45%
+  );
+}
+
+/* Smooth glossy light sweep on showcase module tiles */
+.tile-shimmer {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0.06) 58%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .tile-shimmer {
+  transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-shimmer {
+    display: none;
+  }
+}
