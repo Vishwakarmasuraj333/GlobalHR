@@ -26,16 +26,16 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
         <h1
           id="hero-heading"
-          className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-medium tracking-tight text-white leading-[1.2] drop-shadow-md"
+          className="animate-hero-down font-heading text-3xl sm:text-4xl lg:text-[46px] font-medium tracking-tight text-white leading-[1.2] drop-shadow-md"
         >
           Make HR Process Quick, Easy and Simple.
         </h1>
 
-        <p className="mt-4 text-base sm:text-lg font-normal text-white/95 drop-shadow">
+        <p className="animate-hero-up anim-delay-1 mt-4 text-base sm:text-lg font-normal text-white/95 drop-shadow">
           HR Software for companies where people matter
         </p>
 
-        <div className="mt-10 sm:mt-12">
+        <div className="animate-hero-up anim-delay-2 mt-10 sm:mt-12">
           <TrialForm variant="hero" sourceForm="hero" />
         </div>
       </div>

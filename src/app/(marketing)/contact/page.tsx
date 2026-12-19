@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Contact Us Today — Reach Global HR",
@@ -81,19 +82,19 @@ export default function ContactPage() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-xl text-center md:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
+            <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
               Reach Us
             </span>
 
             <h1
               id="contact-hero-heading"
-              className="mt-4 font-heading text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15] drop-shadow-sm"
+              className="animate-hero-up anim-delay-1 mt-4 font-heading text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15] drop-shadow-sm"
             >
               Contact Us Today
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
+            <p className="animate-hero-up anim-delay-2 mt-3 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
               Have a question about Global HR, our 14-day free trial, or a
               tailored walkthrough? Send us a message and our specialists will
               get back to you promptly.
@@ -123,7 +124,7 @@ export default function ContactPage() {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
             {/* Left Column: 3 Signature Pillars + Support & Ecosystem Cards */}
-            <div className="lg:col-span-5 space-y-4">
+            <ScrollReveal direction="left" className="lg:col-span-5 space-y-4">
               {CONTACT_FEATURES.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -205,10 +206,10 @@ export default function ContactPage() {
                   filtering, rate limiting, and audit logging.
                 </span>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Column: Real Interactive Contact Form Card */}
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-elevated">
+            <ScrollReveal direction="right" delay={140} className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-elevated">
               <div className="mb-6 border-b border-slate-100 pb-4">
                 <h3 className="font-heading text-lg sm:text-xl font-bold text-brand-charcoal">
                   Send Us a Message
@@ -219,7 +220,7 @@ export default function ContactPage() {
                 </p>
               </div>
               <ContactForm />
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronUp, Facebook, Linkedin, Twitter } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { TrialForm } from "@/components/forms/TrialForm";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export function Footer() {
   const scrollToTop = () => {
@@ -21,7 +22,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: About Us + Socials */}
-          <div className="text-center lg:text-center">
+          <ScrollReveal direction="up" delay={0} className="text-center lg:text-center">
             <h3 className="text-sm font-semibold text-white mb-4">About Us</h3>
             <p className="text-xs leading-relaxed text-slate-300/90 max-w-xs mx-auto">
               {siteConfig.companyAbout}
@@ -36,7 +37,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Global HR on Facebook"
-                className="flex h-7 w-7 items-center justify-center rounded-sm bg-white/15 text-slate-300 hover:bg-brand-blue hover:text-white transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-sm bg-white/15 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-blue hover:text-white"
               >
                 <Facebook className="h-3.5 w-3.5" />
               </a>
@@ -45,7 +46,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Global HR on Twitter"
-                className="flex h-7 w-7 items-center justify-center rounded-sm bg-white/15 text-slate-300 hover:bg-brand-blue hover:text-white transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-sm bg-white/15 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-blue hover:text-white"
               >
                 <Twitter className="h-3.5 w-3.5" />
               </a>
@@ -54,47 +55,47 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Global HR on LinkedIn"
-                className="flex h-7 w-7 items-center justify-center rounded-sm bg-white/15 text-slate-300 hover:bg-brand-blue hover:text-white transition-colors"
+                className="flex h-8 w-8 items-center justify-center rounded-sm bg-white/15 text-slate-300 transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-blue hover:text-white"
               >
                 <Linkedin className="h-3.5 w-3.5" />
               </a>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Column 2: Quick Links */}
-          <div className="text-center">
+          <ScrollReveal direction="up" delay={90} className="text-center">
             <h3 className="text-sm font-semibold text-white mb-4">Quick Links</h3>
             <ul className="divide-y divide-white/10 text-xs">
               {siteConfig.footerQuickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2 text-brand-orange/90 hover:text-brand-blue transition-colors"
+                    className="block py-2 text-brand-orange/90 transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
 
           {/* Column 3: Free Trial Sign Up */}
-          <div>
+          <ScrollReveal direction="up" delay={180}>
             <h3 className="text-sm font-semibold text-white mb-4 text-center">
               Free Trial Sign Up
             </h3>
             <TrialForm variant="footer" sourceForm="footer" />
-          </div>
+          </ScrollReveal>
 
           {/* Column 4: Application + Partner With Us */}
-          <div className="text-center">
+          <ScrollReveal direction="up" delay={260} className="text-center">
             <h3 className="text-sm font-semibold text-white mb-4">Application</h3>
             <ul className="divide-y divide-white/10 text-xs">
               {siteConfig.footerApplicationLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2 text-brand-orange/90 hover:text-brand-blue transition-colors"
+                    className="block py-2 text-brand-orange/90 transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
                   >
                     {link.label}
                   </Link>
@@ -110,14 +111,14 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2 text-brand-orange/90 hover:text-brand-blue transition-colors"
+                    className="block py-2 text-brand-orange/90 transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
 

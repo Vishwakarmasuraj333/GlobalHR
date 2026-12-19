@@ -14,6 +14,7 @@ import {
   RecruitmentPreview,
 } from "@/components/marketing/TourPreviews";
 import { TourWalkthroughPlayer } from "@/components/marketing/TourWalkthroughPlayer";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 const AT_A_GLANCE_ITEMS = [
   "Personal details – including diversity, work permits, employment checks etc.",
@@ -51,23 +52,23 @@ export function ToursContent() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1140px] px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
           <div className="max-w-xl text-center md:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
+            <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
               Interactive Product Tour
             </span>
 
             <h1
               id="tour-hero-heading"
-              className="mt-4 font-heading text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15] drop-shadow-sm"
+              className="animate-hero-up anim-delay-1 mt-4 font-heading text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15] drop-shadow-sm"
             >
               Take a tour of Global HR
             </h1>
 
-            <p className="mt-3.5 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
+            <p className="animate-hero-up anim-delay-2 mt-3.5 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
               Check out our easy to use HR software features for yourself.
             </p>
 
-            <div className="mt-7 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3">
+            <div className="animate-hero-up anim-delay-3 mt-7 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3">
               <Link
                 href="/register"
                 className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange-accent px-6 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D14D1E]"
@@ -92,37 +93,41 @@ export function ToursContent() {
       {/* 2. TWO FEATURE PILLARS — Access Anytime Anywhere & It's Flexible */}
       <section className="w-full bg-white py-10 sm:py-12 border-b border-slate-100">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-card">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-blue-light text-brand-dark transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-brand-dark group-hover:text-white">
-              <Maximize2 className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+          <ScrollReveal direction="left">
+            <div className="group h-full flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-card">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-blue-light text-brand-dark transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-brand-dark group-hover:text-white">
+                <Maximize2 className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-heading text-base font-bold text-brand-charcoal">
+                  Access Anytime Anywhere
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Because Global HR is cloud-based, your employees can access it
+                  from almost any device — PCs, laptops, tablets, and smartphones —
+                  anywhere in the world.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-heading text-base font-bold text-brand-charcoal">
-                Access Anytime Anywhere
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Because Global HR is cloud-based, your employees can access it
-                from almost any device — PCs, laptops, tablets, and smartphones —
-                anywhere in the world.
-              </p>
-            </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-card">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-blue-light text-brand-dark transition-all duration-300 group-hover:scale-110 group-hover:rotate-45 group-hover:bg-brand-dark group-hover:text-white">
-              <Settings className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+          <ScrollReveal direction="right" delay={100}>
+            <div className="group h-full flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-card">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-blue-light text-brand-dark transition-all duration-300 group-hover:scale-110 group-hover:rotate-45 group-hover:bg-brand-dark group-hover:text-white">
+                <Settings className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-heading text-base font-bold text-brand-charcoal">
+                  It&apos;s Flexible
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Build and configure a bespoke HR platform that aligns with your
+                  exact processes, policies, and approval chains — without needing
+                  internal IT support.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-heading text-base font-bold text-brand-charcoal">
-                It&apos;s Flexible
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Build and configure a bespoke HR platform that aligns with your
-                exact processes, policies, and approval chains — without needing
-                internal IT support.
-              </p>
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -131,9 +136,9 @@ export function ToursContent() {
         aria-label="Interactive Product Walkthrough"
         className="w-full bg-[#DCE1E6] py-12 sm:py-16"
       >
-        <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
+        <ScrollReveal direction="zoom" className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
           <TourWalkthroughPlayer />
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* 4. WHITE BAND — Save time, work smarter */}
@@ -142,7 +147,7 @@ export function ToursContent() {
         className="w-full bg-white text-brand-charcoal py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="lg:col-span-6 space-y-4">
+          <ScrollReveal direction="left" className="lg:col-span-6 space-y-4">
             <h2
               id="tour-smart-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-brand-charcoal"
@@ -164,10 +169,10 @@ export function ToursContent() {
               Automated prompts and role-based dashboards keep everyone aligned
               and save HR managers hours every single week.
             </p>
-          </div>
-          <div className="lg:col-span-6">
+          </ScrollReveal>
+          <ScrollReveal direction="right" delay={120} className="lg:col-span-6">
             <SmartDashboardPreview />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -177,10 +182,10 @@ export function ToursContent() {
         className="w-full bg-[#EC622A] text-white py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="order-2 lg:order-1 lg:col-span-6">
+          <ScrollReveal direction="left" delay={100} className="order-2 lg:order-1 lg:col-span-6">
             <AbsenceHolidayPreview />
-          </div>
-          <div className="order-1 lg:order-2 lg:col-span-6 space-y-4">
+          </ScrollReveal>
+          <ScrollReveal direction="right" className="order-1 lg:order-2 lg:col-span-6 space-y-4">
             <h2
               id="tour-absence-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white"
@@ -201,7 +206,7 @@ export function ToursContent() {
               Configure custom accrual rules, part-time pro-rata calculations,
               carry-over limits, and regional public holidays effortlessly.
             </p>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -228,7 +233,7 @@ export function ToursContent() {
         className="w-full bg-[#23A7DF] text-white py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="lg:col-span-6 space-y-4">
+          <ScrollReveal direction="left" className="lg:col-span-6 space-y-4">
             <h2
               id="tour-performance-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white"
@@ -253,10 +258,10 @@ export function ToursContent() {
               straightforward yearly appraisals to multi-stage reviews
               throughout the year.
             </p>
-          </div>
-          <div className="lg:col-span-6">
+          </ScrollReveal>
+          <ScrollReveal direction="right" delay={120} className="lg:col-span-6">
             <PerformanceReviewPreview />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -266,10 +271,10 @@ export function ToursContent() {
         className="w-full bg-white text-brand-charcoal py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="order-2 lg:order-1 lg:col-span-6">
+          <ScrollReveal direction="left" delay={100} className="order-2 lg:order-1 lg:col-span-6">
             <TimeTrackingPreview />
-          </div>
-          <div className="order-1 lg:order-2 lg:col-span-6 space-y-4">
+          </ScrollReveal>
+          <ScrollReveal direction="right" className="order-1 lg:order-2 lg:col-span-6 space-y-4">
             <h2
               id="tour-time-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-brand-charcoal"
@@ -298,7 +303,7 @@ export function ToursContent() {
                 />
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -308,7 +313,7 @@ export function ToursContent() {
         className="w-full bg-[#22B573] text-white py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="lg:col-span-6 space-y-4">
+          <ScrollReveal direction="left" className="lg:col-span-6 space-y-4">
             <h2
               id="tour-recruitment-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-white"
@@ -325,10 +330,10 @@ export function ToursContent() {
               social media, and streamlines candidate selection, so you&apos;ll
               find the people you need faster and more effectively.
             </p>
-          </div>
-          <div className="lg:col-span-6">
+          </ScrollReveal>
+          <ScrollReveal direction="right" delay={120} className="lg:col-span-6">
             <RecruitmentPreview />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -338,7 +343,7 @@ export function ToursContent() {
         className="w-full bg-white text-brand-charcoal py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
-          <div className="lg:col-span-5 flex justify-center">
+          <ScrollReveal direction="zoom" className="lg:col-span-5 flex justify-center">
             <div className="group relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden shadow-xl ring-4 ring-brand-charcoal/90 transition-transform duration-500 hover:scale-[1.03]">
               <Image
                 src="/images/at-a-glance-puzzle.jpg"
@@ -348,9 +353,9 @@ export function ToursContent() {
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="lg:col-span-7 space-y-4">
+          <ScrollReveal direction="right" delay={100} className="lg:col-span-7 space-y-4">
             <h2
               id="tour-glance-heading"
               className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-brand-charcoal"
@@ -399,7 +404,7 @@ export function ToursContent() {
                 View Pricing Plans
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

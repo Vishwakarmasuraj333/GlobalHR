@@ -18,6 +18,7 @@ import {
 import { DeviceMockup } from "@/components/home/DeviceMockup";
 import { TrialSection } from "@/components/home/TrialSection";
 import { ShowcaseModulesClient } from "@/components/marketing/ShowcaseModulesClient";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import {
   SHOWCASE_MODULES,
   SHOWCASE_SERVICE_PILLARS,
@@ -70,24 +71,24 @@ export default function ShowcasePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1170px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
+          <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
             Product Showcase
           </span>
 
           <h1
             id="showcase-hero-heading"
-            className="mx-auto mt-5 max-w-2xl font-heading text-3xl font-bold tracking-tight text-white leading-[1.16] drop-shadow-md sm:text-4xl lg:text-[44px]"
+            className="animate-hero-up anim-delay-1 mx-auto mt-5 max-w-2xl font-heading text-3xl font-bold tracking-tight text-white leading-[1.16] drop-shadow-md sm:text-4xl lg:text-[44px]"
           >
             Global HR : Cloud based complete HR Solution
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base lg:text-lg text-white/92 leading-relaxed drop-shadow-sm">
+          <p className="animate-hero-up anim-delay-2 mx-auto mt-4 max-w-xl text-sm sm:text-base lg:text-lg text-white/92 leading-relaxed drop-shadow-sm">
             Everything a company needs to manage its most important asset: its
             Human Resources.
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="animate-hero-up anim-delay-3 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
               href="#modules-grid"
               className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange-accent px-6 text-sm font-semibold text-white shadow-lg shadow-black/35 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D14D1E] hover:shadow-xl"
@@ -139,12 +140,16 @@ export default function ShowcasePage() {
           </div>
 
           <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
-            {SHOWCASE_SERVICE_PILLARS.map((pillar) => {
+            {SHOWCASE_SERVICE_PILLARS.map((pillar, idx) => {
               const Icon = SERVICE_ICON_MAP[pillar.icon];
               return (
-                <div
+                <ScrollReveal
                   key={pillar.id}
-                  className="group flex items-start gap-4 sm:gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-card transition-all duration-300 ease-out hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-elevated"
+                  direction={idx % 2 === 0 ? "left" : "right"}
+                  delay={Math.floor(idx / 2) * 120}
+                >
+                <div
+                  className="group h-full flex items-start gap-4 sm:gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-card transition-all duration-300 ease-out hover:-translate-y-1 hover:border-brand-blue/50 hover:shadow-elevated"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-blue-light text-brand-dark transition-all duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-brand-dark group-hover:text-white group-hover:shadow-md">
                     <Icon className="h-6 w-6" strokeWidth={1.85} aria-hidden="true" />
@@ -158,6 +163,7 @@ export default function ShowcasePage() {
                     </p>
                   </div>
                 </div>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -199,7 +205,7 @@ export default function ShowcasePage() {
       {/* 4. CROSS-DEVICE RESPONSIVE EXPERIENCE */}
       <section className="w-full py-14 sm:py-16 bg-brand-blue text-white">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-          <div>
+          <ScrollReveal direction="left">
             <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
               Multi-Device Workspace
             </span>
@@ -222,17 +228,23 @@ export default function ShowcasePage() {
                 <Smartphone className="h-4 w-4" aria-hidden="true" /> Mobile
               </span>
             </div>
-          </div>
-          <DeviceMockup variant="orange" />
+          </ScrollReveal>
+          <ScrollReveal direction="right" delay={120}>
+            <div className="animate-float-slow">
+              <DeviceMockup variant="orange" />
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
       <section className="w-full py-14 sm:py-16 bg-white">
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-          <div className="order-2 lg:order-1 rounded-2xl bg-brand-charcoal p-6 sm:p-8 shadow-elevated">
-            <DeviceMockup variant="blue" />
-          </div>
-          <div className="order-1 lg:order-2">
+          <ScrollReveal direction="left" delay={120} className="order-2 lg:order-1 rounded-2xl bg-brand-charcoal p-6 sm:p-8 shadow-elevated">
+            <div className="animate-float-slow">
+              <DeviceMockup variant="blue" />
+            </div>
+          </ScrollReveal>
+          <ScrollReveal direction="right" className="order-1 lg:order-2">
             <span className="inline-block rounded-full bg-brand-blue-light px-3 py-1 text-xs font-semibold text-brand-dark">
               Executive Suite
             </span>
@@ -263,7 +275,7 @@ export default function ShowcasePage() {
                 Request a Demo
               </Link>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { TrialSection } from "@/components/home/TrialSection";
 import { WhyGlobalHrAccordion } from "@/components/marketing/WhyGlobalHrAccordion";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Who We Are — About Global HR",
@@ -98,24 +99,24 @@ export default function AboutUsPage() {
 
         <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="md:ml-auto md:max-w-lg lg:max-w-xl text-center md:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
+            <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
               Who We Are
             </span>
 
             <h1
               id="about-hero-heading"
-              className="mt-4 font-heading text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.16] drop-shadow-sm"
+              className="animate-hero-up anim-delay-1 mt-4 font-heading text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.16] drop-shadow-sm"
             >
               We strive to make our customers happy
             </h1>
 
-            <p className="mt-3.5 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
+            <p className="animate-hero-up anim-delay-2 mt-3.5 text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed drop-shadow-sm">
               As a team we have a long track record of delivering successful HR
               solutions on an international basis.
             </p>
 
-            <div className="mt-7 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3">
+            <div className="animate-hero-up anim-delay-3 mt-7 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3">
               <Link
                 href="/showcase"
                 className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-dark px-6 text-sm font-semibold text-white shadow-lg shadow-black/20 hover:bg-brand-dark-hover transition-colors"
@@ -142,7 +143,7 @@ export default function AboutUsPage() {
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-4">
+            <ScrollReveal direction="left" className="lg:col-span-6 space-y-4">
               <span className="inline-block rounded-full bg-brand-blue-light px-3 py-1 text-xs font-semibold text-brand-dark">
                 Our Story
               </span>
@@ -183,17 +184,17 @@ export default function AboutUsPage() {
                 including some of the world&apos;s largest and most demanding
                 organisations.
               </p>
-            </div>
+            </ScrollReveal>
 
             {/* Right Innovation Image */}
-            <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-elevated aspect-[4/3]">
+            <ScrollReveal direction="right" delay={140} className="lg:col-span-6">
+              <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-elevated aspect-[4/3]">
                 <Image
                   src="/images/about-innovation.jpg"
                   alt="Executive holding a glowing lightbulb containing metallic gears representing Culture of Innovation"
                   fill
                   sizes="(max-width: 1024px) 100vw, 560px"
-                  className="object-cover object-center"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
                 <div
                   aria-hidden="true"
@@ -208,7 +209,7 @@ export default function AboutUsPage() {
                   </span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -236,14 +237,18 @@ export default function AboutUsPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
-            {BELIEFS.map((belief) => {
+            {BELIEFS.map((belief, idx) => {
               const Icon = belief.icon;
               return (
-                <article
+                <ScrollReveal
                   key={belief.id}
-                  className="group flex items-start gap-4 sm:gap-5 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-card"
+                  direction={idx % 2 === 0 ? "left" : "right"}
+                  delay={Math.floor(idx / 2) * 90}
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-dark text-white shadow-sm transition-colors duration-200 group-hover:bg-brand-blue">
+                <article
+                  className="group h-full flex items-start gap-4 sm:gap-5 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-blue/45 hover:shadow-elevated"
+                >
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-dark text-white shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-brand-blue">
                     <Icon
                       className="h-5 w-5"
                       strokeWidth={1.9}
@@ -259,6 +264,7 @@ export default function AboutUsPage() {
                     </p>
                   </div>
                 </article>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -289,9 +295,9 @@ export default function AboutUsPage() {
             </p>
           </div>
 
-          <div className="mx-auto max-w-4xl">
+          <ScrollReveal direction="up" delay={100} className="mx-auto max-w-4xl">
             <WhyGlobalHrAccordion />
-          </div>
+          </ScrollReveal>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link

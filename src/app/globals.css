@@ -8,20 +8,6 @@
     overflow-x: hidden;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
   body {
     @apply bg-white text-brand-charcoal antialiased;
     overflow-x: hidden;
@@ -65,8 +51,189 @@
   transform: translateX(120%);
 }
 
+/* =========================================================================
+   Professional Global Motion System (GPU-accelerated, zero layout shift)
+   ========================================================================= */
+
+@keyframes headerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-header-in {
+  animation: headerSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tabs-in {
+  animation: tabSlideInRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.animate-hero-down {
+  animation: heroFadeDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-up {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.anim-delay-1 {
+  animation-delay: 90ms;
+}
+.anim-delay-2 {
+  animation-delay: 180ms;
+}
+.anim-delay-3 {
+  animation-delay: 270ms;
+}
+.anim-delay-4 {
+  animation-delay: 360ms;
+}
+
+/* Sliding animated underline for header navigation links */
+.nav-link-animated {
+  position: relative;
+}
+
+.nav-link-animated::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #23a7df, #045089);
+  border-radius: 9999px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-animated:hover::after,
+.nav-link-animated[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Scroll-triggered directional reveal animations */
+.reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal[data-reveal="up"] {
+  transform: translate3d(0, 28px, 0);
+}
+
+.reveal[data-reveal="down"] {
+  transform: translate3d(0, -24px, 0);
+}
+
+.reveal[data-reveal="left"] {
+  transform: translate3d(-34px, 0, 0);
+}
+
+.reveal[data-reveal="right"] {
+  transform: translate3d(34px, 0, 0);
+}
+
+.reveal[data-reveal="zoom"] {
+  transform: scale(0.94);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Strict accessibility: immediately show everything & disable motion */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-header-in,
+  .animate-tabs-in,
+  .animate-hero-down,
+  .animate-hero-up,
+  .animate-float-slow {
+    animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .tile-shimmer,
+  .nav-link-animated::after {
+    transition: none !important;
+  }
+
   .tile-shimmer {
     display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

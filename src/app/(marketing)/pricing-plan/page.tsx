@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { PricingShowcaseClient } from "@/components/marketing/PricingShowcaseClient";
 import { TrialForm } from "@/components/forms/TrialForm";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export const metadata: Metadata = {
   title: "Pricing Plans — Packages for All Startup Sizes",
@@ -40,24 +41,24 @@ export default function PricingPage() {
         />
 
         <div className="relative z-10 mx-auto max-w-[1170px] px-4 py-14 sm:px-6 sm:py-18 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
+          <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
             Pricing Plans
           </span>
 
           <h1
             id="pricing-hero-heading"
-            className="mx-auto mt-4 max-w-3xl font-heading text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-white leading-[1.15]"
+            className="animate-hero-up anim-delay-1 mx-auto mt-4 max-w-3xl font-heading text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-white leading-[1.15]"
           >
             Packages for all startup sizes
           </h1>
 
-          <p className="mx-auto mt-3.5 max-w-2xl text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed">
+          <p className="animate-hero-up anim-delay-2 mx-auto mt-3.5 max-w-2xl text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed">
             Global HR has created an affordable pricing model that reflects the
             size of your organisation.
           </p>
 
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="animate-hero-up anim-delay-3 mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/register"
               className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange px-6 text-sm font-semibold text-slate-950 shadow-lg transition-colors hover:bg-brand-orange-hover hover:text-white"
@@ -93,7 +94,7 @@ export default function PricingPage() {
         className="w-full bg-brand-surface py-14 sm:py-16 lg:py-20"
       >
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl mb-10 sm:mb-12">
+          <ScrollReveal direction="up" className="mx-auto max-w-4xl mb-10 sm:mb-12">
             <h2
               id="pricing-packages-heading"
               className="font-heading text-2xl sm:text-3xl font-bold text-center text-brand-charcoal"
@@ -113,9 +114,11 @@ export default function PricingPage() {
                 modules on demand whenever your team grows.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <PricingShowcaseClient />
+          <ScrollReveal direction="zoom" delay={100}>
+            <PricingShowcaseClient />
+          </ScrollReveal>
         </div>
       </section>
 
