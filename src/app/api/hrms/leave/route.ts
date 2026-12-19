@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     }),
     prisma.leaveType.findFirst({
       where: { id: parsed.data.leaveTypeId, organizationId: ctx.organizationId },
-      select: { id: true, name: true },
+      select: { id: true, name: true, annualDays: true },
     }),
   ]);
 
@@ -75,22 +75,70 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const application = await prisma.leaveApplication.create({
-      data: {
-        organizationId: ctx.organizationId,
-        employeeId: emp.id,
-        leaveTypeId: lt.id,
-        startDate: start,
-        endDate: end,
-        days,
-        reason: parsed.data.reason ? sanitizeText(parsed.data.reason) : null,
-      },
-      include: {
-        employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
-        leaveType: { select: { id: true, name: true, isPaid: true, annualDays: true } },
-      },
+    const result = await prisma.$transaction(async (tx) => {
+      // Prevent overlapping PENDING or APPROVED leave requests for the same employee
+      const overlap = await tx.leaveApplication.findFirst({
+        where: {
+          organizationId: ctx.organizationId,
+          employeeId: emp.id,
+          status: { in: ["PENDING", "APPROVED"] },
+          startDate: { lte: end },
+          endDate: { gte: start },
+        },
+        select: { id: true, startDate: true, endDate: true },
+      });
+      if (overlap) {
+        return {
+          conflict: `Overlapping leave request already exists (${overlap.startDate.toISOString().slice(0, 10)} to ${overlap.endDate.toISOString().slice(0, 10)}).`,
+        };
+      }
+
+      // Enforce annual balance cap for the target calendar year
+      const year = start.getUTCFullYear();
+      const yearStart = new Date(`${year}-01-01T00:00:00.000Z`);
+      const yearEnd = new Date(`${year}-12-31T23:59:59.999Z`);
+      const agg = await tx.leaveApplication.aggregate({
+        where: {
+          organizationId: ctx.organizationId,
+          employeeId: emp.id,
+          leaveTypeId: lt.id,
+          status: { in: ["PENDING", "APPROVED"] },
+          startDate: { gte: yearStart, lte: yearEnd },
+        },
+        _sum: { days: true },
+      });
+      const usedDays = agg._sum.days ?? 0;
+      if (lt.annualDays > 0 && usedDays + days > lt.annualDays) {
+        return {
+          balanceError: `Insufficient ${lt.name} balance: ${Math.max(0, lt.annualDays - usedDays)} day(s) remaining of ${lt.annualDays} annual days, requested ${days}.`,
+        };
+      }
+
+      const application = await tx.leaveApplication.create({
+        data: {
+          organizationId: ctx.organizationId,
+          employeeId: emp.id,
+          leaveTypeId: lt.id,
+          startDate: start,
+          endDate: end,
+          days,
+          reason: parsed.data.reason ? sanitizeText(parsed.data.reason) : null,
+        },
+        include: {
+          employee: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
+          leaveType: { select: { id: true, name: true, isPaid: true, annualDays: true } },
+        },
+      });
+      return { application };
     });
-    return NextResponse.json({ application }, { status: 201 });
+
+    if ("conflict" in result) {
+      return NextResponse.json({ error: result.conflict }, { status: 409 });
+    }
+    if ("balanceError" in result) {
+      return NextResponse.json({ error: result.balanceError }, { status: 400 });
+    }
+    return NextResponse.json({ application: result.application }, { status: 201 });
   } catch (error) {
     return handlePrismaError(error, "Leave application");
   }

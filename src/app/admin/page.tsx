@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ContactStatus, SubscriptionStatus, TrialStatus } from "@prisma/client";
+import { ContactStatus, SubscriptionStatus, TicketStatus, TrialStatus } from "@prisma/client";
 import { getServerSession } from "@/lib/auth/session";
 import { isAdminRole } from "@/lib/auth/rbac";
 import { prisma } from "@/lib/db/prisma";
+import { isObjectStorageConfigured } from "@/lib/security/upload";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
 import {
   AdminConsoleClient,
@@ -33,13 +34,15 @@ export default async function AdminPage() {
     contacts,
     auditLogs,
     activeSubscriptions,
+    totalEmployees,
+    openTickets,
   ] = await Promise.all([
     prisma.user.findMany({
       include: { role: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.organization.findMany({
-      include: { _count: { select: { members: true } } },
+      include: { _count: { select: { members: true, employees: true, tickets: true } } },
       orderBy: { createdAt: "desc" },
     }),
     prisma.trial.findMany({ orderBy: { createdAt: "desc" } }),
@@ -60,15 +63,23 @@ export default async function AdminPage() {
     prisma.auditLog.findMany({
       include: { actor: { select: { email: true } } },
       orderBy: { createdAt: "desc" },
-      take: 60,
+      take: 100,
     }),
     prisma.subscription.count({ where: { status: SubscriptionStatus.ACTIVE } }),
+    prisma.employee.count(),
+    prisma.supportTicket.count({
+      where: { status: { in: [TicketStatus.OPEN, TicketStatus.PENDING] } },
+    }),
   ]);
 
   const data: AdminConsoleData = {
     metrics: {
       totalUsers: users.length,
       totalOrganizations: organizations.length,
+      activeOrganizations: organizations.filter((o) => o.status === "ACTIVE").length,
+      pendingOrganizations: organizations.filter((o) => o.status === "TRIAL").length,
+      totalEmployees,
+      openTickets,
       totalTrials: trials.length,
       activeTrials: trials.filter((t) => t.status === TrialStatus.ACTIVE).length,
       expiredTrials: trials.filter((t) => t.status === TrialStatus.EXPIRED).length,
@@ -77,6 +88,15 @@ export default async function AdminPage() {
       totalSupport: supportAccounts.length,
       totalPartners: partners.length,
       newContacts: contacts.filter((c) => c.status === ContactStatus.NEW).length,
+    },
+    systemStatus: {
+      database: true,
+      authSecret: Boolean(process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32),
+      email: Boolean(process.env.RESEND_API_KEY),
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+      storage: isObjectStorageConfigured(),
+      redis: Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN),
+      environment: process.env.NODE_ENV ?? "development",
     },
     users: users.map((u) => ({
       id: u.id,
@@ -92,8 +112,13 @@ export default async function AdminPage() {
       id: o.id,
       name: o.name,
       slug: o.slug,
+      industry: o.industry,
+      size: o.size,
+      website: o.website,
       status: o.status,
       membersCount: o._count.members,
+      employeesCount: o._count.employees,
+      ticketsCount: o._count.tickets,
       createdAt: o.createdAt.toISOString(),
     })),
     trials: trials.map((t) => ({

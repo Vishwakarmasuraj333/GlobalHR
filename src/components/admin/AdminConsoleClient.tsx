@@ -14,8 +14,15 @@ import {
   CheckCircle2,
   XCircle,
   PlusCircle,
+  Settings,
+  Search,
+  Pencil,
+  LifeBuoy,
+  Database,
+  Server,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Modal } from "@/components/ui/Modal";
 import { Toast } from "@/components/ui/Toast";
 import { cn, formatDate, formatDateTime, formatPriceCents } from "@/lib/utils";
 
@@ -27,12 +34,17 @@ type TabId =
   | "plans"
   | "ecosystem"
   | "contacts"
-  | "audit";
+  | "audit"
+  | "system";
 
 export interface AdminConsoleData {
   metrics: {
     totalUsers: number;
     totalOrganizations: number;
+    activeOrganizations: number;
+    pendingOrganizations: number;
+    totalEmployees: number;
+    openTickets: number;
     totalTrials: number;
     activeTrials: number;
     expiredTrials: number;
@@ -41,6 +53,15 @@ export interface AdminConsoleData {
     totalSupport: number;
     totalPartners: number;
     newContacts: number;
+  };
+  systemStatus: {
+    database: boolean;
+    authSecret: boolean;
+    email: boolean;
+    stripe: boolean;
+    storage: boolean;
+    redis: boolean;
+    environment: string;
   };
   users: Array<{
     id: string;
@@ -56,8 +77,13 @@ export interface AdminConsoleData {
     id: string;
     name: string;
     slug: string;
+    industry: string | null;
+    size: string | null;
+    website: string | null;
     status: string;
     membersCount: number;
+    employeesCount: number;
+    ticketsCount: number;
     createdAt: string;
   }>;
   trials: Array<{
@@ -161,6 +187,80 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
     message: string;
   } | null>(null);
 
+  // Organization CRUD modal state
+  const [orgModalOpen, setOrgModalOpen] = useState(false);
+  const [editingOrg, setEditingOrg] = useState<AdminConsoleData["organizations"][number] | null>(null);
+  const [orgForm, setOrgForm] = useState({
+    name: "",
+    industry: "",
+    size: "",
+    website: "",
+    status: "ACTIVE",
+  });
+  const [orgSaving, setOrgSaving] = useState(false);
+
+  // Audit Log filters
+  const [auditSearch, setAuditSearch] = useState("");
+  const [auditActionFilter, setAuditActionFilter] = useState("");
+
+  function openCreateOrg() {
+    setEditingOrg(null);
+    setOrgForm({ name: "", industry: "", size: "", website: "", status: "ACTIVE" });
+    setOrgModalOpen(true);
+  }
+
+  function openEditOrg(org: AdminConsoleData["organizations"][number]) {
+    setEditingOrg(org);
+    setOrgForm({
+      name: org.name,
+      industry: org.industry ?? "",
+      size: org.size ?? "",
+      website: org.website ?? "",
+      status: org.status,
+    });
+    setOrgModalOpen(true);
+  }
+
+  async function saveOrganization(e: React.FormEvent) {
+    e.preventDefault();
+    setOrgSaving(true);
+    setToast(null);
+    try {
+      const isEdit = Boolean(editingOrg);
+      const url = isEdit
+        ? `/api/admin/organizations/${editingOrg!.id}`
+        : "/api/admin/organizations";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: orgForm.name,
+          industry: orgForm.industry || (isEdit ? null : undefined),
+          size: orgForm.size || (isEdit ? null : undefined),
+          website: orgForm.website || (isEdit ? null : undefined),
+          status: orgForm.status,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setToast({ type: "error", message: json.error ?? "Failed to save organization." });
+      } else {
+        setToast({
+          type: "success",
+          message: isEdit
+            ? `Updated ${orgForm.name}`
+            : `Created organization ${orgForm.name}`,
+        });
+        setOrgModalOpen(false);
+        router.refresh();
+      }
+    } catch {
+      setToast({ type: "error", message: "Network error while saving organization." });
+    } finally {
+      setOrgSaving(false);
+    }
+  }
+
   async function mutate(
     id: string,
     url: string,
@@ -202,11 +302,16 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
     },
     { id: "contacts", label: `Enquiries (${data.contacts.length})`, icon: Mail },
     { id: "audit", label: "Audit Logs", icon: ShieldCheck },
+    { id: "system", label: "System", icon: Settings },
   ];
 
   const statCards = [
     { label: "Total Users", value: data.metrics.totalUsers, icon: Users, accent: "text-brand-blue" },
-    { label: "Organizations", value: data.metrics.totalOrganizations, icon: Building2, accent: "text-brand-dark" },
+    { label: "Total Orgs", value: data.metrics.totalOrganizations, icon: Building2, accent: "text-brand-dark" },
+    { label: "Active Orgs", value: data.metrics.activeOrganizations, icon: CheckCircle2, accent: "text-emerald-600" },
+    { label: "Trial Orgs", value: data.metrics.pendingOrganizations, icon: CalendarClock, accent: "text-amber-600" },
+    { label: "Total Employees", value: data.metrics.totalEmployees, icon: Users, accent: "text-sky-600" },
+    { label: "Open Tickets", value: data.metrics.openTickets, icon: LifeBuoy, accent: "text-brand-orange" },
     { label: "Active Trials", value: data.metrics.activeTrials, icon: CalendarClock, accent: "text-brand-orange" },
     { label: "Expired Trials", value: data.metrics.expiredTrials, icon: CalendarClock, accent: "text-red-500" },
     { label: "Active Subscriptions", value: data.metrics.activeSubscriptions, icon: CreditCard, accent: "text-emerald-600" },
@@ -216,6 +321,21 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
     { label: "New Enquiries", value: data.metrics.newContacts, icon: Mail, accent: "text-brand-orange" },
     { label: "Total Trial Leads", value: data.metrics.totalTrials, icon: Activity, accent: "text-brand-dark" },
   ];
+
+  const auditActions = Array.from(new Set(data.auditLogs.map((l) => l.action))).sort();
+  const filteredAuditLogs = data.auditLogs.filter((log) => {
+    if (auditActionFilter && log.action !== auditActionFilter) return false;
+    if (auditSearch.trim()) {
+      const needle = auditSearch.trim().toLowerCase();
+      return (
+        log.action.toLowerCase().includes(needle) ||
+        log.entityType.toLowerCase().includes(needle) ||
+        (log.actorEmail ?? "").toLowerCase().includes(needle) ||
+        (log.entityId ?? "").toLowerCase().includes(needle)
+      );
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -425,35 +545,207 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
 
       {/* ORGANIZATIONS TAB */}
       {tab === "organizations" && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[640px]">
-              <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th className="py-3 px-4">Organization</th>
-                  <th className="py-3 px-4">Slug</th>
-                  <th className="py-3 px-4">Members</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.organizations.map((org) => (
-                  <tr key={org.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-semibold text-brand-charcoal">{org.name}</td>
-                    <td className="py-3 px-4 font-mono text-slate-500">{org.slug}</td>
-                    <td className="py-3 px-4">{org.membersCount}</td>
-                    <td className="py-3 px-4">
-                      <Badge variant={statusBadgeVariant(org.status)}>{org.status}</Badge>
-                    </td>
-                    <td className="py-3 px-4 text-slate-500">{formatDate(org.createdAt)}</td>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-600">
+              Manage multi-tenant organizations, employee counts, and tenant lifecycle status.
+            </p>
+            <button
+              type="button"
+              onClick={openCreateOrg}
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-dark px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark-hover"
+            >
+              <PlusCircle className="h-3.5 w-3.5" /> New Organization
+            </button>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[820px]">
+                <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+                  <tr>
+                    <th className="py-3 px-4">Organization</th>
+                    <th className="py-3 px-4">Industry / Size</th>
+                    <th className="py-3 px-4">Members</th>
+                    <th className="py-3 px-4">Employees</th>
+                    <th className="py-3 px-4">Tickets</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.organizations.map((org) => (
+                    <tr key={org.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4">
+                        <p className="font-semibold text-brand-charcoal">{org.name}</p>
+                        <p className="font-mono text-[11px] text-slate-500">{org.slug}</p>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600">
+                        <p>{org.industry ?? "—"}</p>
+                        <p className="text-[11px] text-slate-400">{org.size ?? ""}</p>
+                      </td>
+                      <td className="py-3 px-4">{org.membersCount}</td>
+                      <td className="py-3 px-4 font-semibold text-brand-dark">{org.employeesCount}</td>
+                      <td className="py-3 px-4">{org.ticketsCount}</td>
+                      <td className="py-3 px-4">
+                        <Badge variant={statusBadgeVariant(org.status)}>{org.status}</Badge>
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditOrg(org)}
+                          className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-brand-charcoal hover:bg-slate-50"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </button>
+                        {org.status === "SUSPENDED" ? (
+                          <button
+                            type="button"
+                            disabled={busyId === org.id}
+                            onClick={() =>
+                              mutate(
+                                org.id,
+                                `/api/admin/organizations/${org.id}`,
+                                { status: "ACTIVE" },
+                                `Reactivated ${org.name}`
+                              )
+                            }
+                            className="rounded border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                          >
+                            Reactivate
+                          </button>
+                        ) : (
+                          <>
+                            {org.status === "TRIAL" && (
+                              <button
+                                type="button"
+                                disabled={busyId === org.id}
+                                onClick={() =>
+                                  mutate(
+                                    org.id,
+                                    `/api/admin/organizations/${org.id}`,
+                                    { status: "ACTIVE" },
+                                    `Activated ${org.name}`
+                                  )
+                                }
+                                className="rounded border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                              >
+                                Activate
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={busyId === org.id}
+                              onClick={() =>
+                                mutate(
+                                  org.id,
+                                  `/api/admin/organizations/${org.id}`,
+                                  { status: "SUSPENDED" },
+                                  `Suspended ${org.name}`
+                                )
+                              }
+                              className="rounded border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                            >
+                              Suspend
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
+
+      <Modal
+        open={orgModalOpen}
+        title={editingOrg ? "Edit Organization" : "Create Organization"}
+        onClose={() => setOrgModalOpen(false)}
+      >
+        <form onSubmit={saveOrganization} className="space-y-3.5 text-sm">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Organization Name *
+            </label>
+            <input
+              required
+              value={orgForm.name}
+              onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })}
+              className="h-10 w-full rounded-lg border border-slate-300 px-3"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Industry
+              </label>
+              <input
+                value={orgForm.industry}
+                onChange={(e) => setOrgForm({ ...orgForm, industry: e.target.value })}
+                placeholder="e.g. Technology"
+                className="h-10 w-full rounded-lg border border-slate-300 px-3"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Company Size
+              </label>
+              <input
+                value={orgForm.size}
+                onChange={(e) => setOrgForm({ ...orgForm, size: e.target.value })}
+                placeholder="e.g. 51-200"
+                className="h-10 w-full rounded-lg border border-slate-300 px-3"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Website
+              </label>
+              <input
+                value={orgForm.website}
+                onChange={(e) => setOrgForm({ ...orgForm, website: e.target.value })}
+                placeholder="https://example.com"
+                className="h-10 w-full rounded-lg border border-slate-300 px-3"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Status
+              </label>
+              <select
+                value={orgForm.status}
+                onChange={(e) => setOrgForm({ ...orgForm, status: e.target.value })}
+                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3"
+              >
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="TRIAL">TRIAL</option>
+                <option value="SUSPENDED">SUSPENDED</option>
+                <option value="CHURNED">CHURNED</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setOrgModalOpen(false)}
+              className="h-10 rounded-full border border-slate-300 px-5 text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={orgSaving}
+              className="h-10 rounded-full bg-brand-dark px-5 text-xs font-semibold text-white hover:bg-brand-dark-hover disabled:opacity-60"
+            >
+              {orgSaving ? "Saving..." : editingOrg ? "Save Changes" : "Create Organization"}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* TRIALS TAB */}
       {tab === "trials" && (
@@ -717,36 +1009,157 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
 
       {/* AUDIT TAB */}
       {tab === "audit" && (
-        <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[700px]">
-              <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4">Action</th>
-                  <th className="py-3 px-4">Entity</th>
-                  <th className="py-3 px-4">Actor</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {data.auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 text-slate-500 whitespace-nowrap">
-                      {formatDateTime(log.createdAt)}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono font-semibold text-brand-dark">
-                      {log.action}
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-600">
-                      {log.entityType}
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-500">
-                      {log.actorEmail ?? "System / Guest"}
-                    </td>
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={auditSearch}
+                onChange={(e) => setAuditSearch(e.target.value)}
+                placeholder="Search action, entity, actor email, or ID..."
+                className="h-9 w-full rounded-lg border border-slate-300 pl-9 pr-3 text-xs focus:border-brand-blue focus:outline-none"
+              />
+            </div>
+            <select
+              value={auditActionFilter}
+              onChange={(e) => setAuditActionFilter(e.target.value)}
+              aria-label="Filter audit logs by action"
+              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs focus:border-brand-blue focus:outline-none"
+            >
+              <option value="">All Actions ({data.auditLogs.length})</option>
+              {auditActions.map((act) => (
+                <option key={act} value={act}>
+                  {act}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[720px]">
+                <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+                  <tr>
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Entity</th>
+                    <th className="py-3 px-4">Entity ID</th>
+                    <th className="py-3 px-4">Actor</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredAuditLogs.map((log) => (
+                    <tr key={log.id} className="hover:bg-slate-50/70">
+                      <td className="py-2.5 px-4 text-slate-500 whitespace-nowrap">
+                        {formatDateTime(log.createdAt)}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono font-semibold text-brand-dark">
+                        {log.action}
+                      </td>
+                      <td className="py-2.5 px-4 text-slate-600">
+                        {log.entityType}
+                      </td>
+                      <td className="py-2.5 px-4 font-mono text-[11px] text-slate-400">
+                        {log.entityId ? log.entityId.slice(0, 8) : "—"}
+                      </td>
+                      <td className="py-2.5 px-4 text-slate-500">
+                        {log.actorEmail ?? "System / Guest"}
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredAuditLogs.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-slate-400">
+                        No audit entries match your filters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SYSTEM & INTEGRATIONS TAB */}
+      {tab === "system" && (
+        <div className="space-y-6">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="font-heading text-base font-bold text-brand-charcoal flex items-center gap-2">
+                  <Server className="h-4 w-4 text-brand-blue" />
+                  Runtime &amp; External Integration Status
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Environment: <span className="font-mono font-semibold text-brand-dark">{data.systemStatus.environment}</span>. Missing external credentials are reported honestly — no payments, emails, or uploads are simulated.
+                </p>
+              </div>
+              <a
+                href="/api/ready"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-brand-charcoal hover:bg-slate-50"
+              >
+                <Database className="h-3.5 w-3.5" /> View /api/ready
+              </a>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              {[
+                {
+                  name: "PostgreSQL Database",
+                  configured: data.systemStatus.database,
+                  detail: "Active Prisma connection pool serving live tenant queries.",
+                  envHint: "DATABASE_URL",
+                },
+                {
+                  name: "JWT Session Secret",
+                  configured: data.systemStatus.authSecret,
+                  detail: "HS256 signing secret (32+ bytes recommended).",
+                  envHint: "AUTH_SECRET",
+                },
+                {
+                  name: "Resend Email Delivery",
+                  configured: data.systemStatus.email,
+                  detail: "Transactional welcome, verification, and reset emails.",
+                  envHint: "RESEND_API_KEY",
+                },
+                {
+                  name: "Stripe Billing & Webhooks",
+                  configured: data.systemStatus.stripe,
+                  detail: "Live/test checkout sessions and webhook signature verification.",
+                  envHint: "STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET",
+                },
+                {
+                  name: "S3 / Cloudflare R2 Storage",
+                  configured: data.systemStatus.storage,
+                  detail: "Signed object uploads for documents, logos, and resumes.",
+                  envHint: "S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY",
+                },
+                {
+                  name: "Upstash Redis Rate Limiter",
+                  configured: data.systemStatus.redis,
+                  detail: "Distributed rate limiting (falls back to single-node memory).",
+                  envHint: "UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN",
+                },
+              ].map((item) => (
+                <div
+                  key={item.name}
+                  className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-brand-charcoal">{item.name}</h3>
+                      <Badge variant={item.configured ? "green" : "amber"}>
+                        {item.configured ? "CONFIGURED" : "UNSET"}
+                      </Badge>
+                    </div>
+                    <p className="mt-1.5 text-slate-600 leading-relaxed">{item.detail}</p>
+                  </div>
+                  <p className="font-mono text-[10px] text-slate-400">Env: {item.envHint}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

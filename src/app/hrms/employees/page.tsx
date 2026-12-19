@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Search, Download, Archive, Users } from "lucide-react";
+import { Plus, Search, Download, Archive, Users, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { TableSkeleton } from "@/components/ui/Skeleton";
@@ -39,6 +39,7 @@ export default function EmployeesPage() {
   const [status, setStatus] = React.useState("");
   const [error, setError] = React.useState("");
   const [modalOpen, setModalOpen] = React.useState(false);
+  const [editingEmp, setEditingEmp] = React.useState<EmployeeRow | null>(null);
   const [saving, setSaving] = React.useState(false);
 
   const [form, setForm] = React.useState({
@@ -50,6 +51,7 @@ export default function EmployeesPage() {
     designationId: "",
     joiningDate: new Date().toISOString().slice(0, 10),
     employmentType: "FULL_TIME",
+    status: "ACTIVE",
     baseSalaryGbp: "",
   });
 
@@ -78,37 +80,8 @@ export default function EmployeesPage() {
     return () => window.clearTimeout(t);
   }, [load]);
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    const salaryNum = Number(form.baseSalaryGbp);
-    const res = await fetch("/api/hrms/employees", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone || undefined,
-        departmentId: form.departmentId || "",
-        designationId: form.designationId || "",
-        joiningDate: form.joiningDate,
-        employmentType: form.employmentType,
-        baseSalaryCents:
-          canViewSalary && form.baseSalaryGbp && Number.isFinite(salaryNum)
-            ? Math.round(salaryNum * 100)
-            : null,
-        currency: "GBP",
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setSaving(false);
-    if (!res.ok) {
-      setError(data.error ?? "Failed to create employee.");
-      return;
-    }
-    setModalOpen(false);
+  const openCreateModal = () => {
+    setEditingEmp(null);
     setForm({
       firstName: "",
       lastName: "",
@@ -118,8 +91,66 @@ export default function EmployeesPage() {
       designationId: "",
       joiningDate: new Date().toISOString().slice(0, 10),
       employmentType: "FULL_TIME",
+      status: "ACTIVE",
       baseSalaryGbp: "",
     });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (emp: EmployeeRow) => {
+    setEditingEmp(emp);
+    setForm({
+      firstName: emp.firstName,
+      lastName: emp.lastName,
+      email: emp.email,
+      phone: emp.phone ?? "",
+      departmentId: emp.department?.id ?? "",
+      designationId: emp.designation?.id ?? "",
+      joiningDate: emp.joiningDate.slice(0, 10),
+      employmentType: emp.employmentType,
+      status: emp.status,
+      baseSalaryGbp: emp.baseSalaryCents !== null ? String(emp.baseSalaryCents / 100) : "",
+    });
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const salaryNum = Number(form.baseSalaryGbp);
+    const isEdit = Boolean(editingEmp);
+    const res = await fetch(
+      isEdit ? `/api/hrms/employees/${editingEmp!.id}` : "/api/hrms/employees",
+      {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          phone: form.phone || undefined,
+          departmentId: form.departmentId || "",
+          designationId: form.designationId || "",
+          joiningDate: form.joiningDate,
+          employmentType: form.employmentType,
+          status: form.status,
+          baseSalaryCents:
+            canViewSalary && form.baseSalaryGbp && Number.isFinite(salaryNum)
+              ? Math.round(salaryNum * 100)
+              : null,
+          currency: "GBP",
+        }),
+      }
+    );
+    const data = await res.json().catch(() => ({}));
+    setSaving(false);
+    if (!res.ok) {
+      setError(data.error ?? `Failed to ${isEdit ? "update" : "create"} employee.`);
+      return;
+    }
+    setModalOpen(false);
+    setEditingEmp(null);
     load();
   };
 
@@ -154,7 +185,7 @@ export default function EmployeesPage() {
           </a>
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openCreateModal}
             className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-dark px-5 text-xs font-semibold text-white hover:bg-brand-dark-hover"
           >
             <Plus className="h-4 w-4" />
@@ -259,7 +290,16 @@ export default function EmployeesPage() {
                         {emp.status.replace("_", " ")}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(emp)}
+                        title="Edit employee"
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        Edit
+                      </button>
                       {emp.status !== "ARCHIVED" && (
                         <button
                           type="button"
@@ -280,8 +320,8 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      <Modal open={modalOpen} title="Add New Employee" onClose={() => setModalOpen(false)}>
-        <form onSubmit={handleCreate} className="space-y-3.5 text-sm">
+      <Modal open={modalOpen} title={editingEmp ? "Edit Employee" : "Add New Employee"} onClose={() => setModalOpen(false)}>
+        <form onSubmit={handleSave} className="space-y-3.5 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder="First name *" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="h-10 rounded-lg border border-slate-300 px-3" />
             <input required placeholder="Last name *" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} className="h-10 rounded-lg border border-slate-300 px-3" />
@@ -309,13 +349,21 @@ export default function EmployeesPage() {
               <option value="INTERN">Intern</option>
             </select>
           </div>
+          {editingEmp && (
+            <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} aria-label="Employment status" className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3">
+              <option value="ACTIVE">Active</option>
+              <option value="PROBATION">Probation</option>
+              <option value="ON_LEAVE">On Leave</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          )}
           {canViewSalary && (
             <input type="number" min="0" step="0.01" placeholder="Monthly Base Salary (GBP, optional)" value={form.baseSalaryGbp} onChange={(e) => setForm({ ...form, baseSalaryGbp: e.target.value })} className="h-10 w-full rounded-lg border border-slate-300 px-3" />
           )}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="h-10 rounded-full border border-slate-300 px-5 text-xs font-semibold">Cancel</button>
             <button type="submit" disabled={saving} className="h-10 rounded-full bg-brand-dark px-5 text-xs font-semibold text-white hover:bg-brand-dark-hover disabled:opacity-60">
-              {saving ? "Saving..." : "Create Employee"}
+              {saving ? "Saving..." : editingEmp ? "Save Changes" : "Create Employee"}
             </button>
           </div>
         </form>

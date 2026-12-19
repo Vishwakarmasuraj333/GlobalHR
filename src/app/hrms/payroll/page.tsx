@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Wallet, Plus, Download, ShieldAlert } from "lucide-react";
+import { Wallet, Plus, Download, ShieldAlert, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { formatPriceCents } from "@/lib/utils";
@@ -156,7 +156,13 @@ export default function PayrollPage() {
                     {r.status}
                   </Badge>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                  <a
+                    href={`/api/hrms/payroll/${r.id}/payslip`}
+                    className="inline-flex items-center gap-1 rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-brand-charcoal hover:bg-slate-50"
+                  >
+                    <FileText className="h-3 w-3" /> PDF
+                  </a>
                   {r.status === "DRAFT" && (
                     <button type="button" onClick={() => advanceStatus(r.id, "APPROVED")} className="rounded bg-brand-blue px-2.5 py-1 text-xs font-semibold text-white hover:bg-brand-blue-hover">Approve</button>
                   )}

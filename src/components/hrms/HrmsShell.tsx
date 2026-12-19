@@ -21,6 +21,7 @@ import {
   X,
   CheckCheck,
   Home,
+  Building2,
 } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
 
@@ -35,6 +36,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/hrms", icon: LayoutDashboard },
   { label: "Employees", href: "/hrms/employees", icon: Users },
+  { label: "Departments", href: "/hrms/departments", icon: Building2 },
   { label: "Attendance", href: "/hrms/attendance", icon: Clock },
   { label: "Leave & Holidays", href: "/hrms/leave", icon: CalendarDays },
   { label: "Payroll", href: "/hrms/payroll", icon: Wallet, hrOnly: true },
