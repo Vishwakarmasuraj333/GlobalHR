@@ -124,7 +124,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.name && (
-            <p className="mt-1 text-[11px] text-amber-300" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
               {errors.name.message}
             </p>
           )}
@@ -135,7 +135,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             htmlFor={`${formIdPrefix}-email`}
             className="block text-[11px] font-medium text-slate-300 mb-1"
           >
-            Email Address <span className="text-amber-400">*</span>
+            Email Address <span className="text-[#56C2F0]">*</span>
           </label>
           <input
             id={`${formIdPrefix}-email`}
@@ -146,7 +146,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.email && (
-            <p className="mt-1 text-[11px] text-amber-300" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
               {errors.email.message}
             </p>
           )}
@@ -167,7 +167,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.companyName && (
-            <p className="mt-1 text-[11px] text-amber-300" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
               {errors.companyName.message}
             </p>
           )}
