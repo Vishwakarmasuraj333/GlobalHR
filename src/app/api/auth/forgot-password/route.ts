@@ -3,14 +3,14 @@ import { forgotPasswordSchema } from "@/lib/validations/schemas";
 import { prisma } from "@/lib/db/prisma";
 import { normalizeEmail } from "@/lib/security/sanitize";
 import { generateOpaqueToken, hashToken } from "@/lib/security/tokens";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { sendPasswordResetEmail } from "@/lib/email/mailer";
 import { recordAuditLog } from "@/services/audit.service";
 
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
-    const rate = checkRateLimit(`forgot:${ip}`, 8, 15 * 60 * 1000);
+    const rate = await checkDistributedRateLimit(`forgot:${ip}`, 8, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many password reset requests. Please try again later." },

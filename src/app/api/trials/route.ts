@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { trialRegistrationSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { isHoneypotTriggered } from "@/lib/security/sanitize";
 import { createFreeTrialRegistration, ServiceError } from "@/services/trial.service";
 
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
-    const rate = checkRateLimit(`trial:${ip}`, 10, 15 * 60 * 1000);
+    const rate = await checkDistributedRateLimit(`trial:${ip}`, 10, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         {

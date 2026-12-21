@@ -5,7 +5,7 @@ import {
   supportRegistrationSchema,
   vendorRegistrationSchema,
 } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { isHoneypotTriggered } from "@/lib/security/sanitize";
 import { registerStandardAccount } from "@/services/registration.service";
 import { ServiceError } from "@/services/trial.service";
@@ -17,7 +17,7 @@ import {
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
-    const rate = checkRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
+    const rate = await checkDistributedRateLimit(`register:${ip}`, 10, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many registration attempts. Please try again later." },

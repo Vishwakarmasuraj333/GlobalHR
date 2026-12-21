@@ -3,13 +3,13 @@ import { UserStatus } from "@prisma/client";
 import { verifyEmailSchema } from "@/lib/validations/schemas";
 import { prisma } from "@/lib/db/prisma";
 import { hashToken } from "@/lib/security/tokens";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import { recordAuditLog } from "@/services/audit.service";
 
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
-    const rate = checkRateLimit(`verify-email:${ip}`, 15, 15 * 60 * 1000);
+    const rate = await checkDistributedRateLimit(`verify-email:${ip}`, 15, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many verification attempts. Please try again later." },

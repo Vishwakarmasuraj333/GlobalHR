@@ -55,3 +55,33 @@ export async function PATCH(
     return handlePrismaError(error, "Contact message");
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireApiPermission("contacts.write");
+  if (auth.error) return auth.error;
+
+  const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return invalidIdResponse("contact message");
+  }
+
+  try {
+    await prisma.contactMessage.delete({ where: { id } });
+
+    await recordAuditLog({
+      actorId: auth.session.sub,
+      action: "ADMIN_CONTACT_DELETED",
+      entityType: "ContactMessage",
+      entityId: id,
+      ipAddress: getClientIp(request.headers),
+      userAgent: request.headers.get("user-agent"),
+    });
+
+    return NextResponse.json({ deleted: true, id });
+  } catch (error) {
+    return handlePrismaError(error, "Contact message");
+  }
+}

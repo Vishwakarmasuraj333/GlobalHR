@@ -2191,8 +2191,18 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                 ))}
               </div>
               <div className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden">
-                <div className="border-b border-[#E2E8F0] px-5 py-3.5">
-                  <h2 className="text-sm font-semibold text-[#172B45]">Server-Enforced Permission Matrix</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-5 py-3.5">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#172B45]">Server-Enforced Permission Matrix</h2>
+                    <p className="mt-0.5 text-[11px] text-[#64748B]">
+                      {data.currentRole === "SUPER_ADMIN"
+                        ? "Click any cell to grant or revoke permissions immediately in PostgreSQL. SUPER_ADMIN is locked against lockout."
+                        : "Read-only view. Only SUPER_ADMIN can edit role permissions."}
+                    </p>
+                  </div>
+                  <Badge variant={data.currentRole === "SUPER_ADMIN" ? "blue" : "slate"}>
+                    {data.currentRole === "SUPER_ADMIN" ? "Live Editing Enabled" : "Read Only"}
+                  </Badge>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[780px] text-left text-xs">
@@ -2208,15 +2218,73 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                       {data.permissions.map((perm) => (
                         <tr key={perm.id} className="group hover:bg-[#F5F7FB]/60">
                           <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F5F7FB] py-2.5 px-4 font-mono text-[11px] text-[#172B45] border-r border-[#E2E8F0] whitespace-nowrap">{perm.key}</td>
-                          {data.roles.map((r) => (
-                            <td key={r.id} className="py-2.5 px-2.5 text-center">
-                              {r.permissionKeys.includes(perm.key) ? (
-                                <CheckCircle2 className="h-4 w-4 text-emerald-600 inline-block" />
-                              ) : (
-                                <span className="text-[#CBD5E1]">—</span>
-                              )}
-                            </td>
-                          ))}
+                          {data.roles.map((r) => {
+                            const granted = r.permissionKeys.includes(perm.key);
+                            const canToggle =
+                              data.currentRole === "SUPER_ADMIN" && r.slug !== "SUPER_ADMIN";
+                            const cellKey = `perm:${r.id}:${perm.id}`;
+                            return (
+                              <td key={r.id} className="py-2 px-2.5 text-center">
+                                {canToggle ? (
+                                  <button
+                                    type="button"
+                                    disabled={busyId === cellKey}
+                                    aria-label={`${granted ? "Revoke" : "Grant"} ${perm.key} for ${r.slug}`}
+                                    aria-pressed={granted}
+                                    onClick={async () => {
+                                      setBusyId(cellKey);
+                                      try {
+                                        const res = await fetch("/api/admin/roles/permissions", {
+                                          method: "PATCH",
+                                          headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({
+                                            roleId: r.id,
+                                            permissionId: perm.id,
+                                            granted: !granted,
+                                          }),
+                                        });
+                                        const payload = (await res.json().catch(() => ({}))) as { error?: string };
+                                        if (!res.ok) {
+                                          setToast({ type: "error", message: payload.error ?? "Permission update failed." });
+                                          return;
+                                        }
+                                        setToast({
+                                          type: "success",
+                                          message: `${!granted ? "Granted" : "Revoked"} ${perm.key} for ${r.slug}.`,
+                                        });
+                                        router.refresh();
+                                      } catch {
+                                        setToast({ type: "error", message: "Network error updating permission." });
+                                      } finally {
+                                        setBusyId(null);
+                                      }
+                                    }}
+                                    className={cn(
+                                      "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-all disabled:opacity-50",
+                                      granted
+                                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                        : "border-[#E2E8F0] bg-white text-[#94A3B8] hover:border-[#087CC1] hover:text-[#087CC1]"
+                                    )}
+                                  >
+                                    {granted ? (
+                                      <CheckCircle2 className="h-4 w-4" />
+                                    ) : (
+                                      <span className="text-xs leading-none">—</span>
+                                    )}
+                                  </button>
+                                ) : granted ? (
+                                  <span
+                                    title={r.slug === "SUPER_ADMIN" ? "Locked to prevent lockout" : undefined}
+                                    className="inline-flex items-center justify-center"
+                                  >
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-600 inline-block" />
+                                  </span>
+                                ) : (
+                                  <span className="text-[#CBD5E1]">—</span>
+                                )}
+                              </td>
+                            );
+                          })}
                         </tr>
                       ))}
                     </tbody>

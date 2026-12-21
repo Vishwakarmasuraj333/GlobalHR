@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireHrManager, requireTenantSession } from "@/lib/auth/tenant";
-import { isObjectStorageConfigured, validateUploadMetadata } from "@/lib/security/upload";
+import {
+  buildTenantObjectKey,
+  createS3PresignedUrl,
+  isKeyOwnedByTenant,
+  isObjectStorageConfigured,
+  validateUploadMetadata,
+} from "@/lib/security/upload";
+import { getClientIp } from "@/lib/security/rate-limit";
+import { recordAuditLog } from "@/services/audit.service";
 
 const uploadMetaSchema = z.object({
   filename: z.string().trim().min(1).max(200),
@@ -11,8 +19,54 @@ const uploadMetaSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const auth = await requireTenantSession(request.nextUrl.searchParams.get("organizationId"));
+  const sp = request.nextUrl.searchParams;
+  const auth = await requireTenantSession(sp.get("organizationId"));
   if (auth.error) return auth.error;
+  const { ctx } = auth;
+
+  const downloadKey = sp.get("downloadKey");
+  if (downloadKey) {
+    if (!isKeyOwnedByTenant(downloadKey, ctx.organizationId)) {
+      return NextResponse.json(
+        { error: "Forbidden. You cannot access documents belonging to another organization." },
+        { status: 403 }
+      );
+    }
+
+    if (!isObjectStorageConfigured()) {
+      return NextResponse.json(
+        {
+          error:
+            "Object storage is not configured. Set S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY to enable secure document downloads.",
+          storageConfigured: false,
+        },
+        { status: 503 }
+      );
+    }
+
+    const signed = createS3PresignedUrl({
+      method: "GET",
+      objectKey: downloadKey,
+      expiresInSeconds: 300,
+    });
+
+    await recordAuditLog({
+      actorId: ctx.session.sub,
+      action: "DOCUMENT_DOWNLOAD_SIGNED",
+      entityType: "Document",
+      entityId: downloadKey.slice(0, 120),
+      details: { organizationId: ctx.organizationId },
+      ipAddress: getClientIp(request.headers),
+      userAgent: request.headers.get("user-agent"),
+    });
+
+    return NextResponse.json({
+      storageConfigured: true,
+      downloadUrl: signed.url,
+      expiresInSeconds: signed.expiresInSeconds,
+      objectKey: signed.objectKey,
+    });
+  }
 
   const configured = isObjectStorageConfigured();
   return NextResponse.json({
@@ -45,9 +99,15 @@ export async function POST(request: NextRequest) {
     mimeType: parsed.data.mimeType,
     sizeBytes: parsed.data.sizeBytes,
   });
-  if (!check.ok) {
-    return NextResponse.json({ error: check.error }, { status: 400 });
+  if (!check.ok || !check.safeFilename) {
+    return NextResponse.json({ error: check.error ?? "Invalid file metadata." }, { status: 400 });
   }
+
+  const objectKey = buildTenantObjectKey(
+    ctx.organizationId,
+    parsed.data.category,
+    check.safeFilename
+  );
 
   if (!isObjectStorageConfigured()) {
     return NextResponse.json(
@@ -61,13 +121,35 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json(
-    {
-      error:
-        "S3 signing adapter credentials detected, but presigned URL generation requires installing the provider SDK (@aws-sdk/client-s3) before live upload dispatch.",
-      storageConfigured: true,
-      validatedFilename: check.safeFilename,
+  const signed = createS3PresignedUrl({
+    method: "PUT",
+    objectKey,
+    contentType: parsed.data.mimeType.toLowerCase(),
+    expiresInSeconds: 300,
+  });
+
+  await recordAuditLog({
+    actorId: ctx.session.sub,
+    action: "DOCUMENT_UPLOAD_SIGNED",
+    entityType: "Document",
+    entityId: objectKey.slice(0, 120),
+    details: {
+      organizationId: ctx.organizationId,
+      category: parsed.data.category,
+      mimeType: parsed.data.mimeType,
+      sizeBytes: parsed.data.sizeBytes,
     },
-    { status: 501 }
-  );
+    ipAddress: getClientIp(request.headers),
+    userAgent: request.headers.get("user-agent"),
+  });
+
+  return NextResponse.json({
+    storageConfigured: true,
+    provider: signed.provider,
+    objectKey: signed.objectKey,
+    uploadUrl: signed.url,
+    method: signed.method,
+    expiresInSeconds: signed.expiresInSeconds,
+    validatedFilename: check.safeFilename,
+  });
 }

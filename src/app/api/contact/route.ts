@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/security/rate-limit";
 import {
   isHoneypotTriggered,
   normalizeEmail,
@@ -13,7 +13,7 @@ import { recordAuditLog } from "@/services/audit.service";
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
-    const rate = checkRateLimit(`contact:${ip}`, 8, 15 * 60 * 1000);
+    const rate = await checkDistributedRateLimit(`contact:${ip}`, 8, 15 * 60 * 1000);
     if (!rate.allowed) {
       return NextResponse.json(
         { error: "Too many messages submitted. Please wait before trying again." },

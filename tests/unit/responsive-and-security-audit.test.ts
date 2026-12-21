@@ -96,7 +96,7 @@ describe("API Route Hardening Audit", () => {
       "src/app/api/auth/verify-email/route.ts",
     ];
     for (const routePath of rateLimitedRoutes) {
-      expect(read(routePath)).toContain("checkRateLimit");
+      expect(read(routePath)).toMatch(/check(Distributed)?RateLimit/);
     }
   });
 

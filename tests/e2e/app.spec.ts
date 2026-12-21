@@ -99,7 +99,10 @@ test.describe("Global HR End-to-End Flows", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fadmin/);
   });
 
-  test("contact page validates and submits real enquiry", async ({ page }) => {
+  test("contact page validates, submits real enquiry, and cleans up via admin API", async ({
+    page,
+    request,
+  }) => {
     await page.goto("/contact");
     await page.getByLabel(/Name/i).first().fill("Playwright User");
     await page.getByLabel(/Email/i).first().fill(`pw-${Date.now()}@example.com`);
@@ -109,8 +112,30 @@ test.describe("Global HR End-to-End Flows", () => {
     await page
       .getByLabel(/Message/i)
       .fill("Testing full-stack contact submission flow with Playwright.");
+
+    const responsePromise = page.waitForResponse(
+      (res) => res.url().includes("/api/contact") && res.request().method() === "POST"
+    );
     await page.getByRole("button", { name: "Send" }).click();
+    const res = await responsePromise;
+    expect(res.status()).toBe(201);
+    const body = (await res.json()) as { data?: { id?: string } };
+    const createdId = body.data?.id;
+    expect(createdId).toBeTruthy();
     await expect(page.getByText(/Message Sent Successfully/i)).toBeVisible();
+
+    // Clean up synthetic test enquiry using authenticated admin API so DB stays clean
+    if (createdId) {
+      await request.post("/api/auth/login", {
+        data: {
+          email: process.env.SEED_ADMIN_EMAIL || "admin@globalhr.local",
+          password: process.env.SEED_ADMIN_PASSWORD || "ChangeMe!2026",
+        },
+      });
+      const del = await request.delete(`/api/admin/contacts/${createdId}`);
+      expect(del.status()).toBe(200);
+      await request.post("/api/auth/logout");
+    }
   });
 
   test("admin login grants access to live Admin Console and logout clears session", async ({
