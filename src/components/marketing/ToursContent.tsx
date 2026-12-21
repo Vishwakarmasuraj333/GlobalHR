@@ -342,14 +342,14 @@ export function ToursContent() {
         aria-labelledby="tour-glance-heading"
         className="w-full bg-white text-brand-charcoal py-14 sm:py-16 lg:py-20"
       >
-        <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-center">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14 lg:items-center">
           <ScrollReveal direction="zoom" className="lg:col-span-5 flex justify-center">
-            <div className="group relative w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden shadow-xl ring-4 ring-brand-charcoal/90 transition-transform duration-500 hover:scale-[1.03]">
+            <div className="group relative w-64 h-64 sm:w-80 sm:h-80 md:w-[360px] md:h-[360px] lg:w-[410px] lg:h-[410px] xl:w-[440px] xl:h-[440px] rounded-full overflow-hidden shadow-2xl ring-[6px] ring-brand-charcoal/90 transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_24px_60px_rgba(16,36,61,0.28)]">
               <Image
                 src="/images/at-a-glance-puzzle.jpg"
                 alt="Two hands joining glowing golden puzzle pieces symbolising unified HR"
                 fill
-                sizes="(max-width: 640px) 224px, (max-width: 768px) 256px, 288px"
+                sizes="(max-width: 640px) 256px, (max-width: 768px) 320px, (max-width: 1024px) 360px, 440px"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
