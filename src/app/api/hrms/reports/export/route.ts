@@ -9,7 +9,14 @@ export async function GET(request: NextRequest) {
   if (auth.error) return auth.error;
   const { ctx } = auth;
 
+  const ALLOWED_TYPES = new Set(["employees", "payroll", "attendance", "leave"]);
   const type = (sp.get("type") ?? "employees").toLowerCase();
+  if (!ALLOWED_TYPES.has(type)) {
+    return NextResponse.json(
+      { error: "Invalid report type. Use employees, payroll, attendance, or leave." },
+      { status: 400 }
+    );
+  }
   const orgWhere = { organizationId: ctx.organizationId };
   let csv = "";
 

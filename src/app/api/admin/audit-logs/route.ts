@@ -16,26 +16,33 @@ export async function GET(request: NextRequest) {
     ? { action: { contains: actionFilter, mode: "insensitive" as const } }
     : undefined;
 
-  const [total, logs] = await Promise.all([
-    prisma.auditLog.count({ where }),
-    prisma.auditLog.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip,
-      take: limit,
-      include: {
-        actor: { select: { name: true, email: true } },
-      },
-    }),
-  ]);
+  try {
+    const [total, logs] = await Promise.all([
+      prisma.auditLog.count({ where }),
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+        include: {
+          actor: { select: { name: true, email: true } },
+        },
+      }),
+    ]);
 
-  return NextResponse.json({
-    logs,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
-    },
-  });
+    return NextResponse.json({
+      logs,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to load audit logs at this time." },
+      { status: 500 }
+    );
+  }
 }

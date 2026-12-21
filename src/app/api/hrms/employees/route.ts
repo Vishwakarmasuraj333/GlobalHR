@@ -91,10 +91,25 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const count = await prisma.employee.count({ where: { organizationId: ctx.organizationId } });
-    const employeeCode =
-      parsed.data.employeeCode?.trim().toUpperCase() ||
-      `EMP-${String(1001 + count + Math.floor(Math.random() * 50))}`;
+    let employeeCode = parsed.data.employeeCode?.trim().toUpperCase();
+    if (!employeeCode) {
+      const existingCodes = await prisma.employee.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          employeeCode: { startsWith: "EMP-" },
+        },
+        select: { employeeCode: true },
+      });
+      let maxNum = 1000;
+      for (const row of existingCodes) {
+        const match = /^EMP-(\d+)$/.exec(row.employeeCode);
+        if (match) {
+          const n = Number.parseInt(match[1], 10);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      }
+      employeeCode = `EMP-${String(maxNum + 1)}`;
+    }
 
     const employee = await prisma.employee.create({
       data: {
