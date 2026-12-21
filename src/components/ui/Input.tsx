@@ -77,7 +77,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             role="alert"
             className={cn(
               "mt-1 text-xs font-medium",
-              theme === "dark" ? "text-[#56C2F0]" : "text-red-600"
+              theme === "dark" ? "text-red-400" : "text-red-600"
             )}
           >
             {error}

@@ -124,7 +124,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.name && (
-            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-red-400" role="alert">
               {errors.name.message}
             </p>
           )}
@@ -146,7 +146,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.email && (
-            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-red-400" role="alert">
               {errors.email.message}
             </p>
           )}
@@ -167,7 +167,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
           {errors.companyName && (
-            <p className="mt-1 text-[11px] font-medium text-[#56C2F0]" role="alert">
+            <p className="mt-1 text-[11px] font-medium text-red-400" role="alert">
               {errors.companyName.message}
             </p>
           )}
@@ -238,7 +238,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             {errors.name && (
               <p
                 role="alert"
-                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
+                className="mt-1.5 text-left text-xs font-semibold text-red-400 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
                 {errors.name.message}
               </p>
@@ -260,7 +260,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             {errors.email && (
               <p
                 role="alert"
-                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
+                className="mt-1.5 text-left text-xs font-semibold text-red-400 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
                 {errors.email.message}
               </p>
@@ -281,7 +281,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             {errors.companyName && (
               <p
                 role="alert"
-                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
+                className="mt-1.5 text-left text-xs font-semibold text-red-400 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
               >
                 {errors.companyName.message}
               </p>
