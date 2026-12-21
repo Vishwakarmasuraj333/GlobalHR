@@ -62,8 +62,29 @@
 .admin-dark .bg-\[\#F5F7FB\],
 .admin-dark .bg-\[\#F5F7FB\]\/60,
 .admin-dark .bg-\[\#F5F7FB\]\/50,
-.admin-dark .bg-\[\#F1F5F9\] {
+.admin-dark .bg-\[\#F1F5F9\],
+.admin-dark .bg-\[\#F3F6F9\],
+.admin-dark .bg-slate-50 {
   background-color: #162a47 !important;
+}
+
+.admin-dark.bg-\[\#F3F6F9\] {
+  background-color: #091322 !important;
+}
+
+.admin-dark .border-slate-100,
+.admin-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e3554 !important;
+}
+
+.admin-dark .hover\:bg-slate-50:hover,
+.admin-dark .hover\:bg-slate-50\/70:hover {
+  background-color: #162b49 !important;
+}
+
+.admin-dark .text-slate-700,
+.admin-dark .text-slate-800 {
+  color: #e2e8f0 !important;
 }
 
 .admin-dark .bg-\[\#F0F8FF\] {

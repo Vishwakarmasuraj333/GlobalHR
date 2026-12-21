@@ -4,6 +4,7 @@ import * as React from "react";
 import { Wallet, Plus, Download, ShieldAlert, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
+import { Toast } from "@/components/ui/Toast";
 import { formatPriceCents } from "@/lib/utils";
 
 interface PayrollRow {
@@ -33,6 +34,7 @@ export default function PayrollPage() {
   const [employees, setEmployees] = React.useState<EmpRef[]>([]);
   const [forbidden, setForbidden] = React.useState(false);
   const [open, setOpen] = React.useState(false);
+  const [toast, setToast] = React.useState<{ type: "success" | "error"; message: string } | null>(null);
   const [form, setForm] = React.useState({
     employeeId: "",
     periodMonth: new Date().toISOString().slice(0, 7),
@@ -74,6 +76,7 @@ export default function PayrollPage() {
 
   const saveRun = async (e: React.FormEvent) => {
     e.preventDefault();
+    setToast(null);
     const res = await fetch("/api/hrms/payroll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -87,9 +90,13 @@ export default function PayrollPage() {
         currency: "GBP",
       }),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
+      setToast({ type: "success", message: "Payslip saved." });
       setOpen(false);
       load();
+    } else {
+      setToast({ type: "error", message: data.error ?? "Failed to save payslip." });
     }
   };
 
@@ -99,11 +106,18 @@ export default function PayrollPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
-    if (res.ok) load();
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setToast({ type: "success", message: `Payroll marked ${status}.` });
+      load();
+    } else {
+      setToast({ type: "error", message: data.error ?? "Failed to update payroll status." });
+    }
   };
 
   return (
     <div className="space-y-6">
+      {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-charcoal flex items-center gap-2">
@@ -138,7 +152,14 @@ export default function PayrollPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {runs.map((r) => (
+            {runs.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">
+                  No payroll runs recorded yet. Click <strong>Process Payslip</strong> to create one.
+                </td>
+              </tr>
+            ) : (
+              runs.map((r) => (
               <tr key={r.id} className="hover:bg-slate-50/70">
                 <td className="px-4 py-3 font-mono text-xs">{r.periodMonth}</td>
                 <td className="px-4 py-3 font-semibold text-brand-charcoal">
@@ -171,7 +192,8 @@ export default function PayrollPage() {
                   )}
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

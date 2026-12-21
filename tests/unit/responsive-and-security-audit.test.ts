@@ -123,7 +123,7 @@ describe("API Route Hardening Audit", () => {
 describe("Responsive, Accessibility & Asset Integrity Audit", () => {
   it("prevents horizontal overflow and honors reduced motion in globals.css", () => {
     const css = read("src/app/globals.css");
-    expect(css).toContain("overflow-x: hidden");
+    expect(css).toMatch(/overflow-x:\s*(clip|hidden)/);
     expect(css).toContain("prefers-reduced-motion: reduce");
   });
 

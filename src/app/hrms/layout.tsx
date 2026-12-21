@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth/session";
 import { isAdminRole } from "@/lib/auth/rbac";
+import { resolveAdminOrganizationId } from "@/lib/auth/tenant";
 import { prisma } from "@/lib/db/prisma";
 import { HrmsShell } from "@/components/hrms/HrmsShell";
 
@@ -33,13 +34,33 @@ export default async function HrmsLayout({
     redirect("/login");
   }
 
-  let orgName = user.memberships[0]?.organization.name ?? null;
-  if (!orgName && isAdminRole(user.role.slug)) {
-    const firstOrg = await prisma.organization.findFirst({
-      orderBy: { createdAt: "asc" },
-      select: { name: true },
-    });
-    orgName = firstOrg?.name ?? "Global HR Platform";
+  const isAdmin = isAdminRole(user.role.slug);
+  let activeOrgId = user.memberships[0]?.organizationId ?? "";
+  let orgName = user.memberships[0]?.organization.name ?? "Global HR Workspace";
+  let availableOrgs: Array<{ id: string; name: string; employeesCount: number }> = [];
+
+  if (isAdmin) {
+    const [resolvedId, orgs] = await Promise.all([
+      resolveAdminOrganizationId(user.id),
+      prisma.organization.findMany({
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          _count: { select: { employees: true } },
+        },
+      }),
+    ]);
+    availableOrgs = orgs.map((o) => ({
+      id: o.id,
+      name: o.name,
+      employeesCount: o._count.employees,
+    }));
+    const active = orgs.find((o) => o.id === resolvedId) ?? orgs[0];
+    if (active) {
+      activeOrgId = active.id;
+      orgName = active.name;
+    }
   }
 
   return (
@@ -48,7 +69,9 @@ export default async function HrmsLayout({
       userEmail={user.email}
       roleName={user.role.name}
       roleSlug={user.role.slug}
-      orgName={orgName ?? "Global HR Workspace"}
+      orgName={orgName}
+      activeOrgId={activeOrgId}
+      availableOrgs={availableOrgs}
       initialUnread={user.notifications.length}
     >
       {children}

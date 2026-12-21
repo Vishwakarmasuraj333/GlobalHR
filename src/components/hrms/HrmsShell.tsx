@@ -22,8 +22,11 @@ import {
   CheckCheck,
   Home,
   Building2,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/LogoutButton";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
@@ -56,12 +59,20 @@ export interface HrmsNotificationItem {
   createdAt: string;
 }
 
+export interface AvailableOrgItem {
+  id: string;
+  name: string;
+  employeesCount: number;
+}
+
 export function HrmsShell({
   userName,
   userEmail,
   roleName,
   roleSlug,
   orgName,
+  activeOrgId,
+  availableOrgs = [],
   initialUnread,
   children,
 }: {
@@ -70,6 +81,8 @@ export function HrmsShell({
   roleName: string;
   roleSlug: string;
   orgName: string;
+  activeOrgId?: string;
+  availableOrgs?: AvailableOrgItem[];
   initialUnread: number;
   children: React.ReactNode;
 }) {
@@ -78,22 +91,63 @@ export function HrmsShell({
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [unread, setUnread] = React.useState(initialUnread);
   const [notifs, setNotifs] = React.useState<HrmsNotificationItem[]>([]);
+  const [switchingOrg, setSwitchingOrg] = React.useState(false);
+  const [darkMode, setDarkMode] = React.useState(false);
 
   const isAdmin = roleSlug === "SUPER_ADMIN" || roleSlug === "ADMIN";
   const canManageHr = isAdmin || roleSlug === "HR_MANAGER";
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("globalhr-admin-theme");
+      if (saved === "dark") setDarkMode(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("globalhr-admin-theme", next ? "dark" : "light");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   React.useEffect(() => {
     setSidebarOpen(false);
   }, [pathname]);
 
   React.useEffect(() => {
-    if (!sidebarOpen) return;
+    if (!sidebarOpen && !notifOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSidebarOpen(false);
+      if (e.key === "Escape") {
+        setSidebarOpen(false);
+        setNotifOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sidebarOpen]);
+  }, [sidebarOpen, notifOpen]);
+
+  const handleSwitchOrg = async (nextOrgId: string) => {
+    if (!nextOrgId || nextOrgId === activeOrgId) return;
+    setSwitchingOrg(true);
+    const res = await fetch("/api/hrms/switch-tenant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ organizationId: nextOrgId }),
+    });
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      setSwitchingOrg(false);
+    }
+  };
 
   const loadNotifications = async () => {
     const nextOpen = !notifOpen;
@@ -126,10 +180,11 @@ export function HrmsShell({
   });
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-[#0B2239] text-slate-200">
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Link href="/hrms" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+    <div className="flex h-full flex-col bg-[#10243D] text-slate-200 select-none">
+      {/* Brand */}
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#17365A] px-4">
+        <Link href="/hrms" className="flex items-center gap-2.5 min-w-0">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
             <Image
               src="/images/global-hr-logo.png"
               alt="Global HR"
@@ -138,11 +193,9 @@ export function HrmsShell({
               className="h-full w-auto object-contain"
             />
           </span>
-          <div className="leading-tight">
-            <span className="block font-heading text-sm font-bold text-white">
-              Global HR
-            </span>
-            <span className="block text-[10px] font-medium text-sky-300">
+          <div className="leading-tight min-w-0">
+            <span className="block text-sm font-bold text-white truncate">Global HR</span>
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#21A5E5] truncate">
               Enterprise HRMS
             </span>
           </div>
@@ -151,20 +204,41 @@ export function HrmsShell({
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
-          className="rounded p-1 text-slate-300 hover:bg-white/10 lg:hidden"
+          className="rounded-lg p-1.5 text-slate-300 hover:bg-[#17365A] lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="border-b border-white/10 px-5 py-3.5">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+      {/* Tenant Workspace / Admin Switcher */}
+      <div className="shrink-0 border-b border-[#17365A] px-4 py-3">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#21A5E5]">
           Tenant Workspace
         </p>
-        <p className="mt-0.5 truncate text-sm font-bold text-white">{orgName}</p>
+        {isAdmin && availableOrgs.length > 0 ? (
+          <select
+            aria-label="Switch active tenant workspace"
+            value={activeOrgId ?? ""}
+            disabled={switchingOrg}
+            onChange={(e) => handleSwitchOrg(e.target.value)}
+            className="mt-1.5 h-8 w-full rounded-lg border border-[#24476E] bg-[#0D1E33] px-2.5 text-xs font-semibold text-white focus:border-[#21A5E5] focus:outline-none disabled:opacity-60"
+          >
+            {availableOrgs.map((org) => (
+              <option key={org.id} value={org.id}>
+                {org.name} ({org.employeesCount} emp)
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="mt-0.5 truncate text-sm font-bold text-white">{orgName}</p>
+        )}
       </div>
 
-      <nav aria-label="HRMS Navigation" className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1">
+      {/* Scrollable Middle Navigation */}
+      <nav
+        aria-label="HRMS Navigation"
+        className="flex-1 min-h-0 overflow-y-auto sidebar-scroll px-2.5 py-3 space-y-0.5"
+      >
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const active =
@@ -176,31 +250,36 @@ export function HrmsShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
+              className={cn(
+                "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors duration-150",
                 active
-                  ? "bg-brand-blue text-white shadow-sm"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
+                  ? "bg-[#087CC1] text-white shadow-sm"
+                  : "text-slate-300 hover:bg-[#17365A] hover:text-white"
+              )}
             >
+              {active && (
+                <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#21A5E5]" />
+              )}
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t border-white/10 p-4 space-y-2.5">
+      {/* Pinned Footer */}
+      <div className="shrink-0 border-t border-[#17365A] bg-[#0D1E33] p-3 space-y-2">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors"
+          className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-[#17365A] hover:text-white transition-colors"
         >
           <Home className="h-3.5 w-3.5" />
           Public Website
         </Link>
-        <div className="rounded-lg bg-white/5 px-3 py-2.5">
+        <div className="rounded-lg bg-white/5 px-3 py-2">
           <p className="truncate text-xs font-bold text-white">{userName}</p>
           <p className="truncate text-[11px] text-slate-400">{userEmail}</p>
-          <span className="mt-1.5 inline-block rounded-full bg-brand-blue/25 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+          <span className="mt-1 inline-block rounded-full bg-[#087CC1]/30 px-2 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
             {roleName}
           </span>
         </div>
@@ -209,9 +288,14 @@ export function HrmsShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#F3F6F9]">
+    <div
+      className={cn(
+        "min-h-screen bg-[#F3F6F9] transition-colors duration-200",
+        darkMode && "admin-dark"
+      )}
+    >
       {/* Desktop Fixed Full-Height Sidebar */}
-      <aside className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 h-dvh">
+      <aside className="hidden lg:block fixed inset-y-0 left-0 z-40 w-64 h-dvh border-r border-[#17365A]">
         {SidebarContent}
       </aside>
 
@@ -219,7 +303,7 @@ export function HrmsShell({
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#10243D]/60 backdrop-blur-[1px]"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
@@ -231,75 +315,85 @@ export function HrmsShell({
 
       {/* Main Content */}
       <div className="flex min-w-0 min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 sm:px-6 backdrop-blur-md">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open HRMS menu"
-              className="rounded-lg p-2 text-brand-charcoal hover:bg-slate-100 lg:hidden"
+              className="rounded-lg border border-[#E2E8F0] p-2 text-[#172B45] hover:bg-[#F5F7FB] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-brand-charcoal">
-                {orgName}
-              </p>
-              <p className="hidden sm:block text-[11px] text-slate-500">
+              <p className="truncate text-sm font-bold text-[#172B45]">{orgName}</p>
+              <p className="hidden sm:block text-[11px] text-[#64748B]">
                 Multi-Tenant HRMS Workspace · {roleName}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#087CC1]/50 hover:bg-[#F5F7FB] hover:text-[#172B45] transition-colors"
+            >
+              {darkMode ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
             {/* Notifications Bell */}
             <div className="relative">
               <button
                 type="button"
                 onClick={loadNotifications}
                 aria-label="Open notifications"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-brand-dark transition-colors"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F5F7FB] hover:text-[#172B45] transition-colors"
               >
                 <Bell className="h-4 w-4" />
                 {unread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-orange-accent px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#087CC1] px-1 text-[10px] font-bold text-white">
                     {unread}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-elevated z-40">
-                  <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                    <span className="text-xs font-bold text-brand-charcoal">
-                      Notifications
-                    </span>
+                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-40">
+                  <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
+                    <span className="text-xs font-bold text-[#172B45]">Notifications</span>
                     <button
                       type="button"
                       onClick={markAllRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-blue hover:text-brand-dark"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#087CC1] hover:underline"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       Mark all read
                     </button>
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#E2E8F0]">
                     {notifs.length === 0 ? (
-                      <p className="px-4 py-6 text-center text-xs text-slate-500">
+                      <p className="px-4 py-6 text-center text-xs text-[#64748B]">
                         You&apos;re all caught up.
                       </p>
                     ) : (
                       notifs.map((n) => (
                         <div
                           key={n.id}
-                          className={`px-4 py-3 text-xs ${
-                            n.isRead ? "bg-white" : "bg-brand-blue-light/40"
-                          }`}
+                          className={cn(
+                            "px-4 py-3 text-xs",
+                            n.isRead ? "bg-white" : "bg-[#F0F8FF]"
+                          )}
                         >
-                          <p className="font-bold text-brand-charcoal">{n.title}</p>
-                          <p className="mt-0.5 text-slate-600 leading-relaxed">
-                            {n.message}
-                          </p>
+                          <p className="font-bold text-[#172B45]">{n.title}</p>
+                          <p className="mt-0.5 text-[#64748B] leading-relaxed">{n.message}</p>
                         </div>
                       ))
                     )}
@@ -310,7 +404,7 @@ export function HrmsShell({
 
             <Link
               href="/dashboard"
-              className="hidden sm:inline-flex h-9 items-center rounded-full border border-slate-200 px-3.5 text-xs font-semibold text-brand-charcoal hover:bg-slate-50"
+              className="hidden sm:inline-flex h-9 items-center rounded-lg border border-[#E2E8F0] bg-white px-3.5 text-xs font-semibold text-[#172B45] hover:bg-[#F5F7FB]"
             >
               Account
             </Link>
@@ -318,7 +412,7 @@ export function HrmsShell({
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
