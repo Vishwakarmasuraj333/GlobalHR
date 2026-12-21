@@ -63,7 +63,7 @@ export default function ContactPage() {
       {/* 1. HERO BANNER — Matching globalhruk.com/contact tablet & desk theme */}
       <section
         aria-labelledby="contact-hero-heading"
-        className="relative w-full overflow-hidden bg-[#5D5A54] text-white min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] flex items-center"
+        className="relative w-full overflow-hidden bg-[#5D5A54] text-white min-h-[420px] sm:min-h-[490px] lg:min-h-[540px] flex items-center"
       >
         <Image
           src="/images/contact-hero.jpg"

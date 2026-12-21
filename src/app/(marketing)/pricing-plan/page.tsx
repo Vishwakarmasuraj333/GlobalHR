@@ -25,7 +25,7 @@ export default function PricingPage() {
       {/* 1. HERO BANNER — Matching globalhruk.com/pricing-plan */}
       <section
         aria-labelledby="pricing-hero-heading"
-        className="relative w-full overflow-hidden bg-[#161B21] text-white min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] flex items-center"
+        className="relative w-full overflow-hidden bg-[#161B21] text-white min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center"
       >
         <Image
           src="/images/pricing-hero.jpg"
@@ -61,7 +61,7 @@ export default function PricingPage() {
           <div className="animate-hero-up anim-delay-3 mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/register"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange px-6 text-sm font-semibold text-slate-950 shadow-lg transition-colors hover:bg-brand-orange-hover hover:text-white"
+              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#087CC1] px-6 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D]"
             >
               Start Free Trial
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -35,7 +35,7 @@ export function ToursContent() {
       {/* 1. HERO BANNER — Executive smartphone + orange hex icons matching globalhruk.com/tour */}
       <section
         aria-labelledby="tour-hero-heading"
-        className="relative w-full overflow-hidden bg-[#1D2D3D] text-white min-h-[340px] sm:min-h-[410px] lg:min-h-[460px] flex items-center"
+        className="relative w-full overflow-hidden bg-[#1D2D3D] text-white min-h-[460px] sm:min-h-[540px] lg:min-h-[620px] flex items-center"
       >
         <Image
           src="/images/tour-hero.jpg"
@@ -71,7 +71,7 @@ export function ToursContent() {
             <div className="animate-hero-up anim-delay-3 mt-7 flex flex-col sm:flex-row items-center md:items-start justify-center md:justify-start gap-3">
               <Link
                 href="/register"
-                className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange-accent px-6 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D14D1E]"
+                className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#087CC1] px-6 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D]"
               >
                 Start 14-Day Free Trial
                 <ArrowRight

@@ -233,12 +233,12 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
               type="text"
               placeholder="Name"
               {...register("name")}
-              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-orange"
+              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
             {errors.name && (
               <p
                 role="alert"
-                className="mt-1 text-left text-xs font-medium text-amber-200 drop-shadow"
+                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
               >
                 {errors.name.message}
               </p>
@@ -255,12 +255,12 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
               placeholder="Email Address"
               required
               {...register("email")}
-              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-orange"
+              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
             {errors.email && (
               <p
                 role="alert"
-                className="mt-1 text-left text-xs font-medium text-amber-200 drop-shadow"
+                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
               >
                 {errors.email.message}
               </p>
@@ -276,12 +276,12 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
               type="text"
               placeholder="Company Name"
               {...register("companyName")}
-              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-orange"
+              className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
             {errors.companyName && (
               <p
                 role="alert"
-                className="mt-1 text-left text-xs font-medium text-amber-200 drop-shadow"
+                className="mt-1.5 inline-block rounded bg-[#10243D]/85 border border-sky-300/40 px-2.5 py-1 text-left text-[11px] font-medium text-sky-100 shadow-sm backdrop-blur-sm"
               >
                 {errors.companyName.message}
               </p>
@@ -291,7 +291,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-7 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-brand-orange-hover hover:shadow-lg disabled:opacity-70"
+            className="inline-flex h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#087CC1] px-7 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D] hover:shadow-xl disabled:opacity-70 disabled:hover:translate-y-0"
           >
             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Start Free Trial

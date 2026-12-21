@@ -80,7 +80,7 @@ export default function AboutUsPage() {
       {/* 1. HERO BANNER — Matching globalhruk.com/about-us customer happiness theme */}
       <section
         aria-labelledby="about-hero-heading"
-        className="relative w-full overflow-hidden bg-[#6F6C67] text-white min-h-[340px] sm:min-h-[400px] lg:min-h-[440px] flex items-center"
+        className="relative w-full overflow-hidden bg-[#6F6C67] text-white min-h-[460px] sm:min-h-[540px] lg:min-h-[600px] flex items-center"
       >
         <Image
           src="/images/about-hero.jpg"

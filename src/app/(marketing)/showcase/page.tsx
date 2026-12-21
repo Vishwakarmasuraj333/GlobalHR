@@ -51,7 +51,7 @@ export default function ShowcasePage() {
       {/* 1. HERO BANNER — Executive cupping-hands backdrop matching globalhruk.com/showcase */}
       <section
         aria-labelledby="showcase-hero-heading"
-        className="relative w-full overflow-hidden bg-[#1D232A] text-white min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex items-start sm:items-center"
+        className="relative w-full overflow-hidden bg-[#1D232A] text-white min-h-[480px] sm:min-h-[560px] lg:min-h-[620px] flex items-start sm:items-center"
       >
         <Image
           src="/images/showcase-hero.jpg"
@@ -91,7 +91,7 @@ export default function ShowcasePage() {
           <div className="animate-hero-up anim-delay-3 mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
               href="#modules-grid"
-              className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-brand-orange-accent px-6 text-sm font-semibold text-white shadow-lg shadow-black/35 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#D14D1E] hover:shadow-xl"
+              className="group inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#087CC1] px-6 text-sm font-semibold text-white shadow-lg shadow-black/35 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D] hover:shadow-xl"
             >
               Explore All {SHOWCASE_MODULES.length} Modules
               <ArrowRight
