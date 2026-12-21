@@ -93,7 +93,7 @@ export default async function PartnerPage() {
                 </Link>
                 <Link
                   href="/register/partner"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-orange px-5 text-sm font-semibold text-white hover:bg-brand-orange-hover"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#087CC1] px-5 text-sm font-semibold text-white hover:bg-[#10243D] transition-colors"
                 >
                   Register as Partner
                   <ArrowRight className="h-4 w-4" />

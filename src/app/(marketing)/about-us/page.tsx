@@ -204,7 +204,7 @@ export default function AboutUsPage() {
                   <span className="text-xs sm:text-sm font-semibold">
                     Culture of Innovation
                   </span>
-                  <span className="rounded-full bg-brand-orange px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-950">
+                  <span className="rounded-full bg-[#087CC1] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
                     Cloud SaaS
                   </span>
                 </div>

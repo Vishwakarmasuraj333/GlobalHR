@@ -128,7 +128,7 @@ export default async function HrmsOverviewPage() {
           </a>
           <Link
             href="/hrms/employees"
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-orange px-4 text-xs font-bold text-slate-950 hover:bg-brand-orange-hover hover:text-white transition-colors"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#087CC1] px-4 text-xs font-bold text-white hover:bg-[#10243D] transition-colors"
           >
             Manage Team
             <ArrowRight className="h-3.5 w-3.5" />

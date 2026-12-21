@@ -114,12 +114,14 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             htmlFor={`${formIdPrefix}-name`}
             className="block text-[11px] font-medium text-slate-300 mb-1"
           >
-            Name
+            Name <span className="text-[#56C2F0]">*</span>
           </label>
           <input
             id={`${formIdPrefix}-name`}
             type="text"
             placeholder="Name"
+            required
+            aria-required="true"
             {...register("name")}
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
@@ -157,12 +159,14 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             htmlFor={`${formIdPrefix}-company`}
             className="block text-[11px] font-medium text-slate-300 mb-1"
           >
-            Company Name
+            Company Name <span className="text-[#56C2F0]">*</span>
           </label>
           <input
             id={`${formIdPrefix}-company`}
             type="text"
             placeholder="Company Name"
+            required
+            aria-required="true"
             {...register("companyName")}
             className="w-full h-10 rounded-sm border border-slate-500/80 bg-transparent px-3 text-xs text-white placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
           />
@@ -231,7 +235,9 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             <input
               id={`${formIdPrefix}-name`}
               type="text"
-              placeholder="Name"
+              placeholder="Name *"
+              required
+              aria-required="true"
               {...register("name")}
               className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
@@ -252,8 +258,9 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             <input
               id={`${formIdPrefix}-email`}
               type="email"
-              placeholder="Email Address"
+              placeholder="Email Address *"
               required
+              aria-required="true"
               {...register("email")}
               className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
@@ -274,7 +281,9 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             <input
               id={`${formIdPrefix}-company`}
               type="text"
-              placeholder="Company Name"
+              placeholder="Company Name *"
+              required
+              aria-required="true"
               {...register("companyName")}
               className="h-[46px] w-full rounded bg-white px-4 text-sm text-brand-charcoal placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#21A5E5]"
             />
@@ -345,12 +354,14 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             htmlFor={`${formIdPrefix}-name`}
             className="block text-xs font-medium text-slate-600 mb-1.5"
           >
-            Name
+            Name <span className="text-red-500">*</span>
           </label>
           <input
             id={`${formIdPrefix}-name`}
             type="text"
             placeholder="Name"
+            required
+            aria-required="true"
             {...register("name")}
             className="h-[44px] w-full rounded border border-slate-300 bg-white px-3.5 text-sm text-brand-charcoal placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
           />
@@ -388,12 +399,14 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
             htmlFor={`${formIdPrefix}-company`}
             className="block text-xs font-medium text-slate-600 mb-1.5"
           >
-            Company Name
+            Company Name <span className="text-red-500">*</span>
           </label>
           <input
             id={`${formIdPrefix}-company`}
             type="text"
             placeholder="Company Name"
+            required
+            aria-required="true"
             {...register("companyName")}
             className="h-[44px] w-full rounded border border-slate-300 bg-white px-3.5 text-sm text-brand-charcoal placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/25"
           />

@@ -168,7 +168,7 @@ export function PricingShowcaseClient() {
                 <span
                   className={`absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide shadow ${
                     isFeatured
-                      ? "bg-brand-orange text-slate-950"
+                      ? "bg-[#21A5E5] text-white"
                       : "bg-brand-blue text-white"
                   }`}
                 >
@@ -233,7 +233,7 @@ export function PricingShowcaseClient() {
                   href={tier.ctaHref}
                   className={`inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-all duration-150 ${
                     isFeatured
-                      ? "bg-brand-orange text-slate-950 hover:bg-brand-orange-hover hover:text-white shadow-md"
+                      ? "bg-[#087CC1] text-white hover:bg-[#21A5E5] shadow-md"
                       : tier.id === "essential"
                         ? "bg-brand-blue text-white hover:bg-brand-blue-hover"
                         : "bg-brand-dark text-white hover:bg-brand-dark-hover"

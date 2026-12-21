@@ -298,7 +298,7 @@ export default async function DashboardPage({
             </Link>
             <Link
               href="/contact"
-              className="rounded-full bg-brand-orange px-4 py-2 text-xs font-semibold text-white hover:bg-brand-orange-hover"
+              className="rounded-full bg-[#087CC1] px-4 py-2 text-xs font-semibold text-white hover:bg-[#10243D] transition-colors"
             >
               Contact Support
             </Link>

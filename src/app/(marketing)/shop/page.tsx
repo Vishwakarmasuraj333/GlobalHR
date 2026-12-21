@@ -54,7 +54,7 @@ export default async function ShopPage() {
                   {plan.isTrialPlan ? (
                     <Link
                       href="/register"
-                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-brand-orange text-xs font-semibold text-white hover:bg-brand-orange-hover transition-colors"
+                      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#087CC1] text-xs font-semibold text-white hover:bg-[#10243D] transition-colors"
                     >
                       Activate Free Trial
                       <ArrowRight className="h-3.5 w-3.5" />

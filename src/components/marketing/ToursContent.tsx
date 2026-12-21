@@ -294,7 +294,7 @@ export function ToursContent() {
             <div className="pt-2">
               <Link
                 href="/register"
-                className="group inline-flex h-10 items-center gap-2 rounded-full bg-brand-orange px-5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-orange-hover"
+                className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#087CC1] px-5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D]"
               >
                 Try Time Module Free
                 <ArrowRight

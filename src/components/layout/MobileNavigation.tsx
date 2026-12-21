@@ -95,7 +95,7 @@ export function MobileNavigation() {
               <div className="mt-6 border-t border-slate-200 pt-5 space-y-2.5">
                 <Link
                   href="/register"
-                  className="flex h-11 w-full items-center justify-center rounded-full bg-brand-orange text-sm font-semibold text-white hover:bg-brand-orange-hover transition-colors"
+                  className="flex h-11 w-full items-center justify-center rounded-full bg-[#087CC1] text-sm font-semibold text-white hover:bg-[#10243D] transition-colors"
                 >
                   Start Free Trial
                 </Link>
