@@ -451,6 +451,69 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+/* Auth pages animated corporate backdrop (Ken Burns + floating ambient orbs) */
+@keyframes authBgDrift {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.11) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(1.5%, 1%, 0);
+  }
+}
+
+@keyframes authOrbFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -28px, 0) scale(1.08);
+  }
+}
+
+@keyframes authOrbFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-34px, 26px, 0) scale(1.12);
+  }
+}
+
+@keyframes authCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-auth-bg-drift {
+  animation: authBgDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-auth-orb-a {
+  animation: authOrbFloatA 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-auth-orb-b {
+  animation: authOrbFloatB 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-auth-card-in {
+  animation: authCardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Strict accessibility: immediately show everything & disable motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -461,7 +524,11 @@
   .animate-tabs-in,
   .animate-hero-down,
   .animate-hero-up,
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-auth-bg-drift,
+  .animate-auth-orb-a,
+  .animate-auth-orb-b,
+  .animate-auth-card-in {
     animation: none !important;
   }
 
