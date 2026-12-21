@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/60 bg-white/95 p-7 sm:p-9 shadow-[0_24px_70px_-16px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-      <div className="text-center mb-6">
+      <div className="flex flex-col items-center text-center mb-6">
         <div className="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2 shadow-sm ring-1 ring-slate-200/80">
           <Image
             src="/images/global-hr-logo.png"
