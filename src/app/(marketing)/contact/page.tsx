@@ -202,8 +202,8 @@ export default function ContactPage() {
                   aria-hidden="true"
                 />
                 <span>
-                  Protected by server-side Zod validation, anti-spam honeypot
-                  filtering, rate limiting, and audit logging.
+                  Your enquiry is transmitted securely and routed directly to
+                  our UK specialist team.
                 </span>
               </div>
             </ScrollReveal>

@@ -26,7 +26,7 @@ const HIGHLIGHTS = [
 export function PowerfulSection() {
   return (
     <section
-      className="relative w-full overflow-hidden py-16 sm:py-20 text-white"
+      className="relative w-full overflow-hidden py-24 sm:py-28 lg:py-32 text-white"
       aria-labelledby="powerful-heading"
     >
       {/* Dark corporate office background */}
@@ -52,7 +52,7 @@ export function PowerfulSection() {
           </h2>
         </ScrollReveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
+        <div className="mt-14 lg:mt-16 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
           {/* Left: Multi-device Global HR blue analytics mockup */}
           <ScrollReveal direction="left" delay={140} className="order-2 lg:order-1 flex justify-center lg:justify-start">
             <div className="w-full animate-float-slow">
@@ -61,7 +61,7 @@ export function PowerfulSection() {
           </ScrollReveal>
 
           {/* Right: Feature descriptions */}
-          <div className="order-1 lg:order-2 space-y-8 max-w-lg mx-auto lg:mx-0">
+          <div className="order-1 lg:order-2 space-y-9 max-w-lg mx-auto lg:mx-0">
             {HIGHLIGHTS.map((item, idx) => {
               const Icon = item.icon;
               return (

@@ -4,7 +4,7 @@ import { TrialForm } from "@/components/forms/TrialForm";
 export function HeroSection() {
   return (
     <section
-      className="relative w-full overflow-hidden min-h-[500px] sm:min-h-[540px] lg:min-h-[570px] flex items-center"
+      className="relative w-full overflow-hidden min-h-[600px] sm:min-h-[660px] lg:min-h-[720px] flex items-center"
       aria-labelledby="hero-heading"
     >
       {/* Background photograph of laptop & HR software on warm wooden desk */}
@@ -23,7 +23,7 @@ export function HeroSection() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 sm:px-6 lg:px-8 py-24 sm:py-28 lg:py-32 text-center">
         <h1
           id="hero-heading"
           className="animate-hero-down font-heading text-3xl sm:text-4xl lg:text-[46px] font-medium tracking-tight text-white leading-[1.2] drop-shadow-md"

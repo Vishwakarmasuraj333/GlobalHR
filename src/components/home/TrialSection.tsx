@@ -4,7 +4,7 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 export function TrialSection() {
   return (
     <section
-      className="w-full bg-brand-surface py-16 sm:py-20"
+      className="w-full bg-brand-surface py-24 sm:py-28 lg:py-32"
       aria-labelledby="cta-heading"
     >
       <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8 text-center">
@@ -21,7 +21,7 @@ export function TrialSection() {
           </p>
         </ScrollReveal>
 
-        <ScrollReveal direction="up" delay={120} className="mt-10">
+        <ScrollReveal direction="up" delay={120} className="mt-12">
           <TrialForm variant="light" sourceForm="cta_section" />
         </ScrollReveal>
       </div>

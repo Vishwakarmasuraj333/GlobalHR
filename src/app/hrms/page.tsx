@@ -115,7 +115,7 @@ export default async function HrmsOverviewPage() {
             Enterprise HRMS Dashboard
           </h1>
           <p className="mt-1 text-sm text-white/90">
-            Every metric, attendance row, leave request, and payroll total is queried live from PostgreSQL with strict tenant isolation.
+            Real-time workforce metrics, attendance tracking, leave approvals, and payroll insights for your organisation.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 shrink-0">

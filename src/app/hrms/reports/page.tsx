@@ -51,7 +51,7 @@ export default async function ReportsPage() {
           Reports &amp; Exports
         </h1>
         <p className="text-sm text-slate-600 mt-0.5">
-          Download real-time tenant-scoped CSV reports protected against spreadsheet formula injection.
+          Download real-time workforce, attendance, leave, and payroll CSV reports for your organisation.
         </p>
       </div>
 

@@ -168,7 +168,7 @@ export function SubscriptionBreakdown({
 
       {total === 0 ? (
         <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-[#E2E8F0] bg-[#F5F7FB]/50 text-xs text-[#64748B]">
-          No subscription records found in PostgreSQL.
+          No subscription records found yet.
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 my-auto">

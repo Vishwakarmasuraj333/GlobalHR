@@ -51,7 +51,7 @@ export default function ShowcasePage() {
       {/* 1. HERO BANNER — Executive cupping-hands backdrop matching globalhruk.com/showcase */}
       <section
         aria-labelledby="showcase-hero-heading"
-        className="relative w-full overflow-hidden bg-[#1D232A] text-white min-h-[380px] sm:min-h-[430px] lg:min-h-[480px] flex items-center"
+        className="relative w-full overflow-hidden bg-[#1D232A] text-white min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex items-start sm:items-center"
       >
         <Image
           src="/images/showcase-hero.jpg"
@@ -59,18 +59,18 @@ export default function ShowcasePage() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[50%_62%] scale-[1.01]"
+          className="object-cover object-[50%_72%]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0F141A]/62 via-[#0F141A]/48 to-[#0F141A]/72"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0F141A]/55 via-[#0F141A]/30 to-[#0F141A]/40"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.42)_0%,transparent_65%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(0,0,0,0.45)_0%,transparent_60%)]"
         />
 
-        <div className="relative z-10 mx-auto max-w-[1170px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24 text-center">
+        <div className="relative z-10 mx-auto max-w-[1170px] px-4 pt-12 pb-32 sm:px-6 sm:pt-12 sm:pb-36 lg:px-8 lg:pt-14 lg:pb-40 text-center">
           <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
             <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
             Product Showcase

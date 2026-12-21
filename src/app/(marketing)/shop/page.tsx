@@ -76,10 +76,9 @@ export default async function ShopPage() {
           <div className="mt-10 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 flex items-start gap-2.5 max-w-3xl mx-auto">
             <ShieldCheck className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
             <p>
-              <strong>Online payment gateway status:</strong> Stripe checkout is
-              not yet configured in this environment (see <code>.env.example</code>).
-              Commercial purchases are handled via verified quote request — no mock
-              or fake card charges are performed.
+              <strong>Commercial orders:</strong> Online card checkout is not
+              enabled yet. Please submit a commercial quote request and our UK
+              team will assist with tailored onboarding and invoicing.
             </p>
           </div>
         </div>

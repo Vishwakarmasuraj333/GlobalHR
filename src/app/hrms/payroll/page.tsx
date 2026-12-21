@@ -125,7 +125,7 @@ export default function PayrollPage() {
             Payroll Management
           </h1>
           <p className="text-sm text-slate-600 mt-0.5">
-            Configurable tax rates per jurisdiction — no hardcoded statutory tax assumptions.
+            Configure tax rates, allowances, and deductions per organisation and jurisdiction.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">

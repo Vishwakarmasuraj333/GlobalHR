@@ -266,7 +266,7 @@ export interface AdminConsoleData {
 }
 
 const SECTION_META: Record<SectionId, { label: string; group: string; desc: string }> = {
-  overview: { label: "Overview", group: "MAIN", desc: "Real-time PostgreSQL platform metrics, growth trends, and operational health." },
+  overview: { label: "Overview", group: "MAIN", desc: "Real-time platform metrics, growth trends, and operational health." },
   users: { label: "User Management", group: "MAIN", desc: "Manage platform accounts, RBAC roles, profile details, and account status." },
   organizations: { label: "Organizations", group: "MAIN", desc: "Create, edit, inspect, activate, or suspend multi-tenant organizations." },
   trials: { label: "Trial Management", group: "BUSINESS MANAGEMENT", desc: "Track 14-day free trials, extend expiry windows, and convert leads." },
@@ -1344,19 +1344,19 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <BarTrendChart
                   title="User Registrations (6 months)"
-                  subtitle="Grouped directly from PostgreSQL User.createdAt"
+                  subtitle="Monthly new account registrations"
                   data={data.charts.userRegistrations}
                   accentColor="#087CC1"
                 />
                 <BarTrendChart
                   title="Organization Growth (6 months)"
-                  subtitle="Grouped directly from Organization.createdAt"
+                  subtitle="Monthly new tenant organisations"
                   data={data.charts.organizationGrowth}
                   accentColor="#10243D"
                 />
                 <SubscriptionBreakdown
                   title="Subscription Overview"
-                  subtitle="Live status distribution from subscriptions table"
+                  subtitle="Live status distribution across tenants"
                   segments={data.charts.subscriptionBreakdown}
                 />
               </div>
@@ -1956,7 +1956,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                     <p className="font-semibold">Stripe Payment Gateway Not Configured</p>
                     <p className="mt-0.5 leading-relaxed">
                       Set <code className="font-mono">STRIPE_SECRET_KEY</code> and{" "}
-                      <code className="font-mono">STRIPE_WEBHOOK_SECRET</code> to enable real checkout sessions and webhook signature verification. No payments are ever simulated.
+                      <code className="font-mono">STRIPE_WEBHOOK_SECRET</code> to enable live checkout sessions and verified billing webhooks.
                     </p>
                   </div>
                 </div>
@@ -2000,7 +2000,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                         </tr>
                       ))}
                       {data.subscriptions.length === 0 && (
-                        <tr><td colSpan={6} className="py-8 text-center text-[#64748B]">No billing records in PostgreSQL yet.</td></tr>
+                        <tr><td colSpan={6} className="py-8 text-center text-[#64748B]">No billing records yet.</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -2407,22 +2407,22 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                     ["JWT Signing Secret", data.systemStatus.authSecret ? "Configured (32+ bytes)" : "Missing / Too Short"],
                     ["Session TTL", `${data.systemStatus.sessionTtlHours} hours`],
                     ["Password Hashing", "bcryptjs (12 rounds)"],
-                    ["Tenant Isolation", "Server-side PostgreSQL check"],
+                    ["Tenant Isolation", "Enforced per organisation"],
                   ],
                 },
                 {
                   title: "Email & Notifications",
                   rows: [
-                    ["Resend Delivery", data.systemStatus.email ? "Configured" : "Not configured (dev logs only)"],
-                    ["In-App Notifications", "PostgreSQL backed"],
+                    ["Resend Delivery", data.systemStatus.email ? "Configured" : "Not configured"],
+                    ["In-App Notifications", "Enabled"],
                   ],
                 },
                 {
                   title: "Storage & Payments",
                   rows: [
-                    ["S3 / Cloudflare R2", data.systemStatus.storage ? "Credentials detected" : "Unset (returns honest 503)"],
-                    ["Stripe Checkout", data.systemStatus.stripe ? "Configured" : "Unset (no fake payments)"],
-                    ["Upstash Redis", data.systemStatus.redis ? "Configured" : "Unset (in-memory fallback)"],
+                    ["S3 / Cloudflare R2", data.systemStatus.storage ? "Configured" : "Not configured"],
+                    ["Stripe Checkout", data.systemStatus.stripe ? "Configured" : "Not configured"],
+                    ["Upstash Redis", data.systemStatus.redis ? "Configured" : "In-memory mode"],
                   ],
                 },
               ].map((card) => (
@@ -2445,7 +2445,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
           {section === "integrations" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
               {[
-                { name: "PostgreSQL Database", ok: data.systemStatus.database, desc: "Primary Prisma ORM database connection.", env: "DATABASE_URL" },
+                { name: "PostgreSQL Database", ok: data.systemStatus.database, desc: "Primary database connection.", env: "DATABASE_URL" },
                 { name: "JWT Auth Secret", ok: data.systemStatus.authSecret, desc: "HS256 session cookie signing key (32+ bytes).", env: "AUTH_SECRET" },
                 { name: "Resend Email", ok: data.systemStatus.email, desc: "Transactional welcome, verification & reset emails.", env: "RESEND_API_KEY" },
                 { name: "Stripe Billing", ok: data.systemStatus.stripe, desc: "Live/test checkout & signed webhooks.", env: "STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET" },

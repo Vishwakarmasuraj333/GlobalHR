@@ -26,7 +26,7 @@ const FEATURES = [
 export function FeaturesSection() {
   return (
     <section
-      className="w-full bg-brand-blue text-white py-16 sm:py-20"
+      className="w-full bg-brand-blue text-white py-24 sm:py-28 lg:py-32"
       aria-labelledby="features-heading"
     >
       <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8">
@@ -42,9 +42,9 @@ export function FeaturesSection() {
           </p>
         </ScrollReveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
+        <div className="mt-14 lg:mt-16 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
           {/* Left: Feature list */}
-          <div className="space-y-8 max-w-lg mx-auto lg:mx-0">
+          <div className="space-y-9 max-w-lg mx-auto lg:mx-0">
             {FEATURES.map((feature, idx) => {
               const Icon = feature.icon;
               return (
