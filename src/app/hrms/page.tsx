@@ -99,7 +99,7 @@ export default async function HrmsOverviewPage() {
     { label: "Open Support Tickets", value: openTickets, sub: "active requests", icon: LifeBuoy, href: "/hrms/support", color: "text-rose-700 bg-rose-50" },
     { label: "Departments", value: departments, sub: "active teams", icon: Building2, href: "/hrms/departments", color: "text-slate-700 bg-slate-100" },
     ...(ctx.canViewSalary
-      ? [{ label: "Monthly Payroll", value: formatPriceCents(totalPayrollCents, "GBP"), sub: `${payrollRuns.length} payslips`, icon: Wallet, href: "/hrms/payroll", color: "text-brand-orange-accent bg-orange-50" }]
+      ? [{ label: "Monthly Payroll", value: formatPriceCents(totalPayrollCents, "GBP"), sub: `${payrollRuns.length} payslips`, icon: Wallet, href: "/hrms/payroll", color: "text-[#087CC1] bg-sky-50" }]
       : []),
   ];
 

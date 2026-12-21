@@ -250,7 +250,7 @@ export function PricingShowcaseClient() {
                   <li key={feat} className="flex items-start gap-2">
                     <Check
                       className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                        isFeatured ? "text-brand-orange" : "text-brand-blue"
+                        isFeatured ? "text-[#56C2F0]" : "text-brand-blue"
                       }`}
                       strokeWidth={2.4}
                       aria-hidden="true"

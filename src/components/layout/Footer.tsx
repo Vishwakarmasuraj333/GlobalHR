@@ -74,7 +74,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2.5 font-medium text-brand-orange transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
+                    className="block py-2.5 font-medium text-[#56C2F0] transition-all duration-150 hover:translate-x-1 hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -101,7 +101,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2.5 font-medium text-brand-orange transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
+                    className="block py-2.5 font-medium text-[#56C2F0] transition-all duration-150 hover:translate-x-1 hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -117,7 +117,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="block py-2.5 font-medium text-brand-orange transition-all duration-150 hover:translate-x-1 hover:text-brand-blue"
+                    className="block py-2.5 font-medium text-[#56C2F0] transition-all duration-150 hover:translate-x-1 hover:text-white"
                   >
                     {link.label}
                   </Link>

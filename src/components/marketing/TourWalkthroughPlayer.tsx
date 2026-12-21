@@ -178,7 +178,7 @@ export function TourWalkthroughPlayer() {
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4 fill-brand-orange-accent text-brand-orange-accent" />
+                  <Play className="h-4 w-4 fill-[#087CC1] text-[#087CC1]" />
                   Auto-Play Tour
                 </>
               )}

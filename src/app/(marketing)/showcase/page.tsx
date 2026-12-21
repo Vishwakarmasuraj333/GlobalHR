@@ -72,7 +72,7 @@ export default function ShowcasePage() {
 
         <div className="relative z-10 mx-auto max-w-[1170px] px-4 pt-12 pb-32 sm:px-6 sm:pt-12 sm:pb-36 lg:px-8 lg:pt-14 lg:pb-40 text-center">
           <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-[#56C2F0]" aria-hidden="true" />
             Product Showcase
           </span>
 
@@ -178,7 +178,7 @@ export default function ShowcasePage() {
       >
         <div className="mx-auto max-w-[1170px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-10 sm:mb-12">
-            <span className="inline-block rounded-full bg-brand-orange-accent/10 px-3 py-1 text-xs font-semibold text-brand-orange-accent">
+            <span className="inline-block rounded-full bg-[#087CC1]/10 px-3 py-1 text-xs font-semibold text-[#087CC1]">
               Complete Module Suite
             </span>
             <h2

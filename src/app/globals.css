@@ -239,10 +239,41 @@
   stroke: #21a5e5 !important;
 }
 
-/* Vertical floating tabs matching the original Global HR right edge controls */
-.floating-edge-tab {
+/* Vertical floating tabs on the right viewport edge (zero rotation glitch on hover) */
+.edge-tab-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    padding-right 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.edge-tab-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #10243d;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.edge-tab-btn:hover::before,
+.edge-tab-btn:focus-visible::before {
+  transform: translateX(0);
+}
+
+.edge-tab-btn:hover {
+  padding-right: 1.25rem;
+  box-shadow: -6px 8px 20px rgba(16, 36, 61, 0.28);
+}
+
+.edge-tab-text {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+  display: inline-block;
+  line-height: 1;
 }
 
 /* Subtle glossy highlight on device screens */

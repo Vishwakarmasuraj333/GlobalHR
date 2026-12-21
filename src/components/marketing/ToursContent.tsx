@@ -53,7 +53,7 @@ export function ToursContent() {
         <div className="relative z-10 mx-auto w-full max-w-[1140px] px-4 py-14 sm:px-6 sm:py-18 lg:px-8">
           <div className="max-w-xl text-center md:text-left">
             <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-[#56C2F0]" aria-hidden="true" />
               Interactive Product Tour
             </span>
 
@@ -214,10 +214,10 @@ export function ToursContent() {
       <div className="w-full border-y border-slate-200 bg-[#F2F5F8] py-5 px-4 text-center">
         <Link
           href="/pricing-plan"
-          className="group inline-flex flex-wrap items-center justify-center gap-2 font-heading text-sm sm:text-base font-bold text-brand-dark hover:text-brand-orange-accent transition-colors"
+          className="group inline-flex flex-wrap items-center justify-center gap-2 font-heading text-sm sm:text-base font-bold text-brand-dark hover:text-[#087CC1] transition-colors"
         >
           <span>Is Global HR right for your Organisation?</span>
-          <span className="inline-flex items-center gap-1 underline decoration-brand-blue/60 underline-offset-4 group-hover:decoration-brand-orange-accent">
+          <span className="inline-flex items-center gap-1 underline decoration-brand-blue/60 underline-offset-4 group-hover:decoration-[#087CC1]">
             Buy it now
             <ArrowRight
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"

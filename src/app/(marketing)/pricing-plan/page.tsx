@@ -42,7 +42,7 @@ export default function PricingPage() {
 
         <div className="relative z-10 mx-auto max-w-[1170px] px-4 py-14 sm:px-6 sm:py-18 lg:px-8 text-center">
           <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-[#56C2F0]" aria-hidden="true" />
             Pricing Plans
           </span>
 

@@ -154,7 +154,7 @@ export default async function DashboardPage({
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-500">
-              <CalendarClock className="h-4 w-4 text-brand-orange" />
+              <CalendarClock className="h-4 w-4 text-[#087CC1]" />
               Trial Status
             </div>
             {activeTrial ? (

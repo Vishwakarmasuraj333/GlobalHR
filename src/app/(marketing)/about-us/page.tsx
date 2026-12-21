@@ -100,7 +100,7 @@ export default function AboutUsPage() {
         <div className="relative z-10 mx-auto w-full max-w-[1170px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="md:ml-auto md:max-w-lg lg:max-w-xl text-center md:text-left">
             <span className="animate-hero-down inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-white/95 backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-brand-orange" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-[#56C2F0]" aria-hidden="true" />
               Who We Are
             </span>
 

@@ -105,7 +105,7 @@ export function LoginForm() {
         New to Global HR?{" "}
         <Link
           href={isPartner ? "/register/partner" : "/register"}
-          className="font-semibold text-brand-orange hover:text-brand-orange-hover"
+          className="font-semibold text-[#087CC1] hover:text-[#10243D] transition-colors"
         >
           {isPartner ? "Register as Partner" : "Start your 14-day free trial"}
         </Link>
