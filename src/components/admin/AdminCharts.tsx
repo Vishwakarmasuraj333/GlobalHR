@@ -151,6 +151,7 @@ export function SubscriptionBreakdown({
   segments: StatusSegment[];
 }) {
   const total = segments.reduce((acc, s) => acc + s.count, 0);
+  const [hoveredSeg, setHoveredSeg] = React.useState<StatusSegment | null>(null);
   const size = 152;
   const stroke = 20;
   const radius = (size - stroke) / 2;
@@ -173,7 +174,7 @@ export function SubscriptionBreakdown({
         <div className="flex flex-col items-center gap-4 my-auto">
           {/* Crisp SVG Donut Ring */}
           <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label={title}>
               <circle
                 cx={size / 2}
                 cy={size / 2}
@@ -187,6 +188,7 @@ export function SubscriptionBreakdown({
                 const arcLen = (seg.count / total) * circumference;
                 const dashOffset = -cumulativeOffset;
                 cumulativeOffset += arcLen;
+                const isHovered = hoveredSeg?.label === seg.label;
                 return (
                   <circle
                     key={seg.label}
@@ -195,25 +197,30 @@ export function SubscriptionBreakdown({
                     r={radius}
                     fill="none"
                     stroke={seg.color}
-                    strokeWidth={stroke}
+                    strokeWidth={isHovered ? stroke + 3 : stroke}
                     strokeDasharray={`${Math.max(arcLen - 2, 1)} ${circumference}`}
                     strokeDashoffset={dashOffset}
                     strokeLinecap="butt"
-                  >
-                    <title>
-                      {seg.label}: {seg.count} ({Math.round((seg.count / total) * 100)}%)
-                    </title>
-                  </circle>
+                    className="cursor-pointer transition-all duration-150"
+                    aria-label={`${seg.label}: ${seg.count} (${Math.round((seg.count / total) * 100)}%)`}
+                    onMouseEnter={() => setHoveredSeg(seg)}
+                    onMouseLeave={() => setHoveredSeg(null)}
+                  />
                 );
               })}
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span className="text-[10px] font-medium uppercase tracking-wide text-[#64748B]">
-                Total
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-[#64748B] truncate max-w-[90px]">
+                {hoveredSeg ? hoveredSeg.label : "Total"}
               </span>
               <span className="text-2xl font-extrabold text-[#172B45] tabular-nums leading-tight">
-                {total}
+                {hoveredSeg ? hoveredSeg.count : total}
               </span>
+              {hoveredSeg && (
+                <span className="text-[10px] font-semibold text-[#087CC1] tabular-nums">
+                  {Math.round((hoveredSeg.count / total) * 100)}%
+                </span>
+              )}
             </div>
           </div>
 

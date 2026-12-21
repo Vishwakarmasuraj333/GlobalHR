@@ -22,6 +22,7 @@ export function formatDate(date: Date | string | null | undefined): string {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   }).format(d);
 }
 
@@ -29,13 +30,14 @@ export function formatDateTime(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-US", {
+  return `${new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(d);
+    timeZone: "UTC",
+  }).format(d)} UTC`;
 }
 
 export function formatPriceCents(cents: number | null | undefined, currency = "USD"): string {

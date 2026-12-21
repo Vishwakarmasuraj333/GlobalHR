@@ -42,6 +42,8 @@ import {
   AlertCircle,
   Server,
   ShieldAlert,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -418,7 +420,29 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
   const [profileOpen, setProfileOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [globalSearch, setGlobalSearch] = React.useState("");
+  const [darkMode, setDarkMode] = React.useState(false);
   const [busyId, setBusyId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("globalhr-admin-theme");
+      if (saved === "dark") setDarkMode(true);
+    } catch {
+      // ignore storage access issues
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("globalhr-admin-theme", next ? "dark" : "light");
+      } catch {
+        // ignore storage access issues
+      }
+      return next;
+    });
+  };
   const [signingOut, setSigningOut] = React.useState(false);
   const [toast, setToast] = React.useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -957,7 +981,12 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
   const activeMeta = SECTION_META[section];
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] text-[#172B45]">
+    <div
+      className={cn(
+        "min-h-screen bg-[#F5F7FB] text-[#172B45] transition-colors duration-200",
+        darkMode && "admin-dark"
+      )}
+    >
       {/* Desktop Fixed Full-Height Sidebar (never clips or scrolls away) */}
       <aside
         className={cn(
@@ -1036,6 +1065,21 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                 className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-[#F5F7FB] pl-9 pr-3 text-xs text-[#172B45] placeholder:text-[#64748B] focus:border-[#087CC1] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#087CC1]/15"
               />
             </div>
+
+            {/* Dark / Light Mode Toggle (matching Notification box style) */}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#087CC1]/50 hover:bg-[#F5F7FB] hover:text-[#172B45] transition-all duration-150"
+            >
+              {darkMode ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
 
             {/* Notification Bell */}
             <div ref={notifRef} className="relative">
@@ -1279,7 +1323,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                       key={card.label}
                       type="button"
                       onClick={() => navigateSection(card.target)}
-                      className="text-left rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(16,36,61,0.04)] hover:border-[#087CC1]/50 hover:shadow-md transition-all group"
+                      className="text-left rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(16,36,61,0.04)] hover:border-[#087CC1] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 group"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-[#64748B]">{card.label}</span>
@@ -1566,7 +1610,12 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                             {u.status === "ACTIVE" ? (
                               <button
                                 type="button"
-                                disabled={busyId === u.id}
+                                disabled={busyId === u.id || u.id === data.currentUser.id}
+                                title={
+                                  u.id === data.currentUser.id
+                                    ? "You cannot deactivate your own active admin account"
+                                    : undefined
+                                }
                                 onClick={() =>
                                   requestConfirm({
                                     title: "Deactivate User",
@@ -1581,7 +1630,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                                       ),
                                   })
                                 }
-                                className="rounded-md border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                className="rounded-md border border-red-200 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Deactivate
                               </button>
