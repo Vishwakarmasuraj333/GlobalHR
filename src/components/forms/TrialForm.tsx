@@ -348,7 +348,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
         {...register("website")}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_210px] items-end">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_210px] items-start">
         <div className="text-left">
           <label
             htmlFor={`${formIdPrefix}-name`}
@@ -420,7 +420,7 @@ export function TrialForm({ variant, sourceForm }: TrialFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-full bg-brand-dark px-7 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-brand-dark-hover hover:shadow-md disabled:opacity-70"
+          className="inline-flex h-[44px] w-full sm:mt-[22px] items-center justify-center gap-2 rounded-full bg-[#087CC1] px-7 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#10243D] hover:shadow-md disabled:opacity-70"
         >
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Start Free Trial
