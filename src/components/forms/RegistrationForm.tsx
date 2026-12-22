@@ -1,19 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
   KeyRound,
-  RefreshCw,
   Sparkles,
-  X,
 } from "lucide-react";
 import {
   registerSchema,
@@ -23,7 +20,6 @@ import {
 } from "@/lib/validations/schemas";
 import {
   COUNTRY_DIAL_CODES,
-  evaluatePasswordStrength,
   generateStrongPassword,
   isValidInternationalPhone,
   normalizePhoneNumber,
@@ -94,7 +90,6 @@ export function RegistrationForm({ type }: { type: AccountType }) {
     handleSubmit,
     setError,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegistrationFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -110,16 +105,10 @@ export function RegistrationForm({ type }: { type: AccountType }) {
     },
   });
 
-  const passwordValue = watch("password") ?? "";
-  const strength = useMemo(
-    () => evaluatePasswordStrength(passwordValue),
-    [passwordValue]
-  );
-
   const handleGeneratePassword = () => {
     setGeneratorError(null);
     try {
-      const generated = generateStrongPassword(16);
+      const generated = generateStrongPassword(14);
       setValue("password", generated, { shouldValidate: true, shouldDirty: true });
       setSuggestedPassword(generated);
       setCopied(false);
@@ -379,31 +368,26 @@ export function RegistrationForm({ type }: { type: AccountType }) {
         )}
       </div>
 
-      {/* Password Field + Web Crypto Generator */}
+      {/* Password Field + Real Strong Password Suggestion */}
       <div>
-        <div className="flex flex-wrap items-end justify-between gap-2 mb-1.5">
-          <span className="text-xs font-medium text-slate-600 dark:text-[#A7B4C8]">
-            <RequiredLabel text="Password" />
-          </span>
-          <button
-            type="button"
-            onClick={handleGeneratePassword}
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2563EB] transition-colors hover:text-[#0B1F3A] dark:text-[#38BDF8] dark:hover:text-white"
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Suggest Strong Password
-          </button>
-        </div>
         <Input
+          label={<RequiredLabel text="Password" />}
           type="password"
           autoComplete="new-password"
           required
           aria-required="true"
-          aria-label="Password"
-          placeholder="Create a strong password (8+ characters)"
+          placeholder="Strong password (8+ chars)"
           error={errors.password?.message}
           {...register("password")}
         />
+        <button
+          type="button"
+          onClick={handleGeneratePassword}
+          className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#087CC1] transition-colors hover:text-[#10243D] dark:text-[#38BDF8] dark:hover:text-white"
+        >
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          Suggest strong password
+        </button>
         {generatorError && (
           <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
             {generatorError}
@@ -411,107 +395,34 @@ export function RegistrationForm({ type }: { type: AccountType }) {
         )}
       </div>
 
-      {/* Generated Strong Password Banner */}
       {suggestedPassword && (
-        <div className="animate-fade-in flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-[#0B1F3A] dark:border-[#38BDF8]/30 dark:bg-[#2563EB]/15 dark:text-[#F8FAFC]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-[#10243D] dark:border-[#38BDF8]/30 dark:bg-[#2563EB]/15 dark:text-[#F8FAFC]">
           <div className="flex items-center gap-2 min-w-0">
-            <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" aria-hidden="true" />
-            <span className="font-medium shrink-0">Generated:</span>
-            <code className="font-mono font-semibold text-[#0B1F3A] select-all truncate dark:text-[#38BDF8]">
+            <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#087CC1] dark:text-[#38BDF8]" aria-hidden="true" />
+            <span className="font-medium shrink-0">Suggested:</span>
+            <code className="font-mono font-semibold text-[#045089] select-all truncate dark:text-[#38BDF8]">
               {suggestedPassword}
             </code>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleGeneratePassword}
-              aria-label="Regenerate strong password"
-              className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B1F3A] transition-colors hover:bg-slate-100 dark:border-[#334155] dark:bg-[#172338] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
-            >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              Regenerate
-            </button>
-            <button
-              type="button"
-              onClick={handleCopySuggested}
-              className="inline-flex items-center gap-1 rounded-md border border-[#2563EB] bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3 w-3" aria-hidden="true" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3 w-3" aria-hidden="true" />
-                  Copy
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopySuggested}
+            className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#087CC1] transition-colors hover:bg-[#087CC1] hover:text-white dark:border-[#334155] dark:bg-[#172338] dark:text-[#38BDF8] dark:hover:bg-[#2563EB] dark:hover:text-white"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3 w-3" aria-hidden="true" />
+                Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-3 w-3" aria-hidden="true" />
+                Copy
+              </>
+            )}
+          </button>
         </div>
       )}
-
-      {/* Live Password Strength Indicator */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-3.5 dark:border-[#334155] dark:bg-[#0B1220]">
-        <div className="flex items-center justify-between text-[11px] mb-2">
-          <span className="font-semibold text-[#64748B] dark:text-[#A7B4C8]">
-            Password strength
-          </span>
-          <span
-            className={`font-bold ${
-              passwordValue ? strength.textClass : "text-slate-400"
-            }`}
-          >
-            {passwordValue ? strength.tier : "Enter a password"}
-          </span>
-        </div>
-        <div className="grid grid-cols-5 gap-1.5 mb-3" aria-hidden="true">
-          {[1, 2, 3, 4, 5].map((step) => (
-            <span
-              key={step}
-              className={`h-1.5 rounded-full transition-all duration-200 ${
-                passwordValue && strength.score >= step
-                  ? strength.colorClass
-                  : "bg-slate-200 dark:bg-[#1E293B]"
-              }`}
-            />
-          ))}
-        </div>
-        <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-[11px]">
-          {strength.checks.map((c) => (
-            <li
-              key={c.key}
-              className={`flex items-center gap-1.5 transition-colors ${
-                c.ok
-                  ? "text-[#0D9488] font-semibold dark:text-teal-400"
-                  : "text-[#64748B] dark:text-[#A7B4C8]"
-              }`}
-            >
-              {c.ok ? (
-                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <X className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden="true" />
-              )}
-              <span>{c.label}</span>
-            </li>
-          ))}
-        </ul>
-
-        {strength.warnings.length > 0 && (
-          <div className="mt-2.5 space-y-1 border-t border-[#E2E8F0] pt-2.5 dark:border-[#334155]">
-            {strength.warnings.map((warn) => (
-              <p
-                key={warn}
-                className="flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-400"
-              >
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{warn}</span>
-              </p>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* Role-Specific Fields */}
       {type === "VENDOR" && (
