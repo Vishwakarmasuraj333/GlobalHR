@@ -1,4 +1,25 @@
 import { z } from "zod";
+import {
+  findPasswordWeakness,
+  isValidInternationalPhone,
+} from "@/lib/security/password-policy";
+
+const strongPasswordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters.")
+  .max(128, "Password cannot exceed 128 characters.")
+  .regex(/[A-Z]/, "Password must include at least one uppercase letter.")
+  .regex(/[a-z]/, "Password must include at least one lowercase letter.")
+  .regex(/[0-9]/, "Password must include at least one number.")
+  .superRefine((val, ctx) => {
+    const weakness = findPasswordWeakness(val);
+    if (weakness) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: weakness,
+      });
+    }
+  });
 
 export const trialRegistrationSchema = z.object({
   name: z
@@ -32,15 +53,16 @@ export const registerSchema = z.object({
   name: z.string().trim().min(2, "Full name is required.").max(150),
   email: z.string().trim().email("Valid email address is required.").max(255),
   companyName: z.string().trim().min(2, "Company name is required.").max(180),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters.")
-    .max(128)
-    .regex(/[A-Z]/, "Password must include at least one uppercase letter.")
-    .regex(/[a-z]/, "Password must include at least one lowercase letter.")
-    .regex(/[0-9]/, "Password must include at least one number."),
+  password: strongPasswordSchema,
   jobTitle: z.string().trim().max(120).optional(),
-  phone: z.string().trim().max(40).optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(40, "Phone number is too long.")
+    .refine((val) => !val || isValidInternationalPhone(val), {
+      message: "Please enter a valid international phone number (7–15 digits).",
+    })
+    .optional(),
   website: z.string().optional(), // Honeypot
 });
 
@@ -104,13 +126,7 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   token: z.string().trim().min(16, "Reset token is missing or invalid."),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters.")
-    .max(128)
-    .regex(/[A-Z]/, "Password must include at least one uppercase letter.")
-    .regex(/[a-z]/, "Password must include at least one lowercase letter.")
-    .regex(/[0-9]/, "Password must include at least one number."),
+  password: strongPasswordSchema,
 });
 
 export const verifyEmailSchema = z.object({

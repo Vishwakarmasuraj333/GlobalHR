@@ -206,8 +206,18 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json(
       {
         success: true,
-        message: "Account created successfully! Your 14-day trial workspace is ready.",
+        message: res.trial
+          ? `Account created! Your ${res.trial.durationDays}-day free trial workspace is active.`
+          : "Account created successfully.",
         redirectTo: "/dashboard",
+        trial: res.trial
+          ? {
+              id: res.trial.id,
+              startedAt: res.trial.startedAt.toISOString(),
+              expiresAt: res.trial.expiresAt.toISOString(),
+              durationDays: res.trial.durationDays,
+            }
+          : null,
       },
       { status: 201 }
     );

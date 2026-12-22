@@ -231,7 +231,7 @@ export function ContactForm() {
               id="contact-phone"
               type="tel"
               autoComplete="tel"
-              placeholder="+44 20 7946 0000"
+              placeholder="Enter contact number"
               aria-invalid={Boolean(errors.phone)}
               className={inputBaseClass(Boolean(errors.phone))}
               {...register("phone")}
@@ -292,7 +292,7 @@ export function ContactForm() {
             <input
               id="contact-subject"
               type="text"
-              placeholder="Demo request, pricing, support..."
+              placeholder="Product enquiry, pricing, support..."
               aria-invalid={Boolean(errors.subject)}
               className={inputBaseClass(Boolean(errors.subject))}
               {...register("subject")}
