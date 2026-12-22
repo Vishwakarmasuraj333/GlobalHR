@@ -18,7 +18,7 @@ export function Header() {
         {/* Global HR Logo */}
         <Link
           href="/"
-          className="group flex items-center shrink-0 rounded-lg transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-offset-4 dark:bg-white dark:px-2 dark:py-1"
+          className="brand-logo-plate group flex items-center shrink-0 rounded-lg px-2 py-1 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-offset-4"
           aria-label="Global HR Home"
         >
           <Image
@@ -27,7 +27,7 @@ export function Header() {
             width={165}
             height={68}
             priority
-            className="h-[46px] w-auto sm:h-[50px] object-contain dark:h-[36px]"
+            className="h-[44px] w-auto sm:h-[48px] object-contain"
           />
         </Link>
 

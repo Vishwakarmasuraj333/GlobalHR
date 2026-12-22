@@ -110,6 +110,17 @@
   background-color: #172338 !important;
 }
 
+/* Always keep brand logo plates crisp white in BOTH light and dark mode */
+.brand-logo-plate,
+.dark .brand-logo-plate,
+.dark main#main-content .brand-logo-plate,
+.admin-dark .brand-logo-plate,
+.admin-dark header .brand-logo-plate,
+.admin-dark main .brand-logo-plate {
+  background-color: #ffffff !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+}
+
 .admin-dark .bg-\[\#F5F7FB\],
 .admin-dark .bg-\[\#F5F7FB\]\/60,
 .admin-dark .bg-\[\#F5F7FB\]\/50,
@@ -174,6 +185,8 @@
 .dark main#main-content .text-brand-charcoal,
 .dark main#main-content .text-\[\#172033\],
 .dark main#main-content .text-\[\#172B45\],
+.dark main#main-content .text-\[\#10243D\],
+.dark main#main-content .text-\[\#0B1F3A\],
 .dark [role="dialog"] .text-brand-charcoal {
   color: #f8fafc !important;
 }

@@ -187,14 +187,14 @@ export function RegisterShell({
             <Link
               href="/"
               aria-label="Global HR Home"
-              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm transition-transform duration-200 hover:scale-[1.02]"
+              className="brand-logo-plate inline-flex items-center rounded-xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-slate-200/60 transition-transform duration-200 hover:scale-[1.02]"
             >
               <Image
                 src="/images/global-hr-logo.png"
                 alt="Global HR"
                 width={132}
                 height={42}
-                className="h-8 w-auto object-contain"
+                className="h-9 w-auto object-contain"
                 priority
               />
             </Link>

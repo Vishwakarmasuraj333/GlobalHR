@@ -77,14 +77,14 @@ export default async function DashboardPage({
             <Link
               href="/"
               aria-label="Global HR Home"
-              className="shrink-0 rounded-md dark:bg-white dark:px-2 dark:py-1"
+              className="brand-logo-plate shrink-0 rounded-lg px-2.5 py-1"
             >
               <Image
                 src="/images/global-hr-logo.png"
                 alt="Global HR"
                 width={120}
                 height={48}
-                className="h-9 sm:h-10 w-auto object-contain dark:h-7"
+                className="h-8 sm:h-9 w-auto object-contain"
               />
             </Link>
             <span className="hidden sm:inline-block h-5 w-px bg-slate-200 dark:bg-[#334155]" />

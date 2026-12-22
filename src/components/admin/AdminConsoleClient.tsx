@@ -834,7 +834,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
             onClick={() => navigateSection("overview")}
             className="flex items-center gap-2.5 min-w-0 text-left"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+            <span className="brand-logo-plate flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
               <Image
                 src="/images/global-hr-logo.png"
                 alt="Global HR UK"

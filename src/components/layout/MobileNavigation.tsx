@@ -60,7 +60,7 @@ export function MobileNavigation() {
               <Link
                 href="/"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-md dark:bg-white dark:px-2 dark:py-1"
+                className="brand-logo-plate flex items-center gap-2 rounded-lg px-2 py-1"
               >
                 <Image
                   src="/images/global-hr-logo.png"
