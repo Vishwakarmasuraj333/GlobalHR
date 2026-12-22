@@ -89,8 +89,13 @@ export default function PerformancePage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {reviews.map((r) => (
-          <div key={r.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        {reviews.length === 0 ? (
+          <div className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+            No performance reviews recorded yet. Create a review cycle to track employee goals and feedback.
+          </div>
+        ) : (
+          reviews.map((r) => (
+          <div key={r.id} className="card-elevate rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-heading text-base font-bold text-brand-charcoal">
@@ -114,7 +119,8 @@ export default function PerformancePage() {
             {r.goals && <p className="text-xs text-slate-700"><strong>Goals:</strong> {r.goals}</p>}
             {r.managerNote && <p className="text-xs text-slate-600"><strong>Feedback:</strong> {r.managerNote}</p>}
           </div>
-        ))}
+          ))
+        )}
       </div>
 
       <Modal open={open} title="Create Performance Review" onClose={() => setOpen(false)}>

@@ -12,13 +12,13 @@ export function FloatingEdgeTabs() {
     >
       <Link
         href="/login"
-        className="edge-tab-btn flex items-center justify-center rounded-l-lg bg-[#087CC1] px-3.5 py-6 text-[13px] font-semibold tracking-wider text-white shadow-lg border-y border-l border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#21A5E5]"
+        className="edge-tab-btn flex items-center justify-center rounded-l-lg bg-[#2563EB] px-3.5 py-6 text-[13px] font-semibold tracking-wider text-white shadow-lg border-y border-l border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
       >
         <span className="edge-tab-text">Log in</span>
       </Link>
       <Link
         href="/register"
-        className="edge-tab-btn flex items-center justify-center rounded-l-lg bg-[#17365A] px-3.5 py-6 text-[13px] font-semibold tracking-wider text-white shadow-lg border-y border-l border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#21A5E5]"
+        className="edge-tab-btn flex items-center justify-center rounded-l-lg bg-[#102B4E] px-3.5 py-6 text-[13px] font-semibold tracking-wider text-white shadow-lg border-y border-l border-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
       >
         <span className="edge-tab-text">Register</span>
       </Link>

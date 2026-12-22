@@ -8,7 +8,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "animate-pulse rounded-md bg-slate-200/80 motion-reduce:animate-none",
+        "animate-pulse rounded-md bg-slate-200/80 dark:bg-[#1E293B] motion-reduce:animate-none",
         className
       )}
       {...props}
@@ -22,7 +22,7 @@ export function CardSkeleton({ className }: { className?: string }) {
       role="status"
       aria-label="Loading content"
       className={cn(
-        "rounded-2xl border border-slate-200 bg-white p-6 shadow-card space-y-4",
+        "rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-card space-y-4 dark:border-[#334155] dark:bg-[#172338]",
         className
       )}
     >
@@ -51,14 +51,17 @@ export function TableSkeleton({
     <div
       role="status"
       aria-label="Loading table data"
-      className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white"
+      className="w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-white dark:border-[#334155] dark:bg-[#172338]"
     >
-      <div className="grid gap-4 border-b border-slate-200 bg-slate-50 px-5 py-3.5" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      <div
+        className="grid gap-4 border-b border-[#E2E8F0] bg-[#F5F7FB] px-5 py-3.5 dark:border-[#334155] dark:bg-[#111C2E]"
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      >
         {Array.from({ length: columns }).map((_, i) => (
           <Skeleton key={i} className="h-3.5 w-20" />
         ))}
       </div>
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-slate-100 dark:divide-[#334155]">
         {Array.from({ length: rows }).map((_, r) => (
           <div
             key={r}

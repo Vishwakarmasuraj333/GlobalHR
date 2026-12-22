@@ -112,8 +112,13 @@ export default function RecruitmentPage() {
 
       {/* Vacancies */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {vacancies.map((v) => (
-          <div key={v.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        {vacancies.length === 0 ? (
+          <div className="md:col-span-3 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+            No job vacancies posted yet.
+          </div>
+        ) : (
+          vacancies.map((v) => (
+          <div key={v.id} className="card-elevate rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-heading text-base font-bold text-brand-charcoal">{v.title}</h2>
               <Badge variant={v.status === "OPEN" ? "green" : "slate"}>{v.status}</Badge>
@@ -125,7 +130,8 @@ export default function RecruitmentPage() {
               {v._count.candidates} candidate(s)
             </p>
           </div>
-        ))}
+          ))
+        )}
       </div>
 
       {/* Candidates Table */}
@@ -140,7 +146,14 @@ export default function RecruitmentPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {candidates.map((c) => (
+            {candidates.length === 0 ? (
+              <tr>
+                <td colSpan={canManageHr ? 4 : 3} className="px-4 py-10 text-center text-xs text-slate-500">
+                  No candidates have applied yet.
+                </td>
+              </tr>
+            ) : (
+              candidates.map((c) => (
               <tr key={c.id} className="hover:bg-slate-50/70">
                 <td className="px-4 py-3">
                   <p className="font-semibold text-brand-charcoal">{c.fullName}</p>
@@ -165,7 +178,8 @@ export default function RecruitmentPage() {
                   </td>
                 )}
               </tr>
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>

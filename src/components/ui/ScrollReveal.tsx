@@ -56,7 +56,17 @@ export function ScrollReveal({
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Safety fallback so content never stays permanently invisible on edge viewports
+    const fallbackTimer = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 1800);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

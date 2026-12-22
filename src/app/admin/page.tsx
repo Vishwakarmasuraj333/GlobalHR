@@ -205,12 +205,12 @@ export default async function AdminPage() {
         {
           label: "Active",
           count: subscriptions.filter((s) => s.status === SubscriptionStatus.ACTIVE).length,
-          color: "#059669",
+          color: "#0D9488",
         },
         {
           label: "Trialing",
           count: subscriptions.filter((s) => s.status === SubscriptionStatus.TRIALING).length,
-          color: "#087CC1",
+          color: "#2563EB",
         },
         {
           label: "Past Due",

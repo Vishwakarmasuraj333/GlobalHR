@@ -26,17 +26,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
       orange:
-        "bg-brand-orange text-white hover:bg-brand-orange-hover shadow-sm focus-visible:ring-brand-orange",
+        "bg-[#F59E0B] text-white hover:bg-[#D98206] shadow-sm focus-visible:ring-[#F59E0B]",
       darkBlue:
-        "bg-brand-dark text-white hover:bg-brand-dark-hover shadow-sm focus-visible:ring-brand-dark",
+        "bg-[#0B1F3A] text-white hover:bg-[#102B4E] shadow-sm focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]",
       primaryBlue:
-        "bg-brand-blue text-white hover:bg-brand-blue-hover shadow-sm focus-visible:ring-brand-blue",
+        "bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-sm focus-visible:ring-[#2563EB]",
       outline:
-        "border border-slate-300 bg-white text-brand-charcoal hover:bg-slate-50",
+        "border border-slate-300 bg-white text-[#172033] hover:bg-slate-50 dark:border-[#334155] dark:bg-[#172338] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]",
       ghost:
-        "bg-transparent text-brand-charcoal hover:bg-slate-100",
+        "bg-transparent text-[#172033] hover:bg-slate-100 dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]",
       danger:
-        "bg-red-600 text-white hover:bg-red-700",
+        "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500",
     };
 
     const sizes: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -51,7 +51,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || isLoading}
         className={cn(
           "inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] whitespace-nowrap",
-          pill ? "rounded-full" : "rounded-md",
+          pill ? "rounded-full" : "rounded-lg",
           variants[variant],
           sizes[size],
           className

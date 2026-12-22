@@ -55,6 +55,7 @@ import {
   type StatusSegment,
 } from "@/components/admin/AdminCharts";
 import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { cn, formatDate, formatDateTime, formatPriceCents } from "@/lib/utils";
 
 type SectionId =
@@ -420,29 +421,23 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
   const [profileOpen, setProfileOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [globalSearch, setGlobalSearch] = React.useState("");
-  const [darkMode, setDarkMode] = React.useState(false);
+  const { isDark, toggleTheme: toggleDarkMode } = useTheme();
+  const [themeMounted, setThemeMounted] = React.useState(false);
+  const darkMode = themeMounted ? isDark : false;
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("globalhr-admin-theme");
-      if (saved === "dark") setDarkMode(true);
-    } catch {
-      // ignore storage access issues
-    }
+    setThemeMounted(true);
   }, []);
 
-  const toggleDarkMode = () => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem("globalhr-admin-theme", next ? "dark" : "light");
-      } catch {
-        // ignore storage access issues
-      }
-      return next;
-    });
-  };
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileMenuOpen]);
   const [signingOut, setSigningOut] = React.useState(false);
   const [toast, setToast] = React.useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -1001,11 +996,11 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-[#10243D]/60 backdrop-blur-[1px]"
+            className="animate-fade-in fixed inset-0 bg-[#0B1220]/65 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 left-0 z-50 h-dvh w-[272px] max-w-[85vw] shadow-2xl">
+          <aside className="animate-drawer-in-left fixed inset-y-0 left-0 z-50 h-dvh w-[272px] max-w-[85vw] shadow-2xl">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -1100,7 +1095,7 @@ export function AdminConsoleClient({ data }: { data: AdminConsoleData }) {
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-40 overflow-hidden">
+                <div className="animate-dropdown-in absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-[#E2E8F0] bg-white shadow-xl z-40 overflow-hidden">
                   <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
                     <span className="text-xs font-semibold text-[#172B45]">
                       Notifications ({unreadCount} unread)

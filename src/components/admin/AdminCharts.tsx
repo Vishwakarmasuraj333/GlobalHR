@@ -11,7 +11,7 @@ export function BarTrendChart({
   title,
   subtitle,
   data,
-  accentColor = "#087CC1",
+  accentColor = "#2563EB",
   emptyLabel = "No historical records available yet.",
 }: {
   title: string;
@@ -32,7 +32,7 @@ export function BarTrendChart({
   const avgPct = maxVal > 0 ? Math.min(92, Math.max(8, (avg / maxVal) * 100)) : 0;
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(16,36,61,0.04)] flex flex-col">
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(11,31,58,0.04)] flex flex-col card-elevate">
       <div className="flex items-start justify-between gap-2 mb-3">
         <div>
           <h3 className="text-sm font-semibold text-[#172B45]">{title}</h3>
@@ -64,7 +64,7 @@ export function BarTrendChart({
               className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[#CBD5E1] z-10 flex items-center"
               style={{ bottom: `calc(${avgPct * 0.72}% + 8px)` }}
             >
-              <span className="rounded bg-[#10243D] px-1.5 py-0.5 text-[9px] font-bold text-white tabular-nums -mt-2.5">
+              <span className="rounded bg-[#0B1F3A] px-1.5 py-0.5 text-[9px] font-bold text-white tabular-nums -mt-2.5">
                 Avg {avg.toFixed(1)}
               </span>
             </div>
@@ -104,7 +104,7 @@ export function BarTrendChart({
                     {/* Floating dark navy value pill on active/hovered bar */}
                     {isActive && (
                       <span
-                        className="absolute -top-6 rounded-md bg-[#10243D] px-2 py-0.5 text-[10px] font-bold text-white shadow-sm tabular-nums whitespace-nowrap z-20"
+                        className="absolute -top-6 rounded-md bg-[#0B1F3A] px-2 py-0.5 text-[10px] font-bold text-white shadow-sm tabular-nums whitespace-nowrap z-20 animate-fade-in"
                       >
                         {bucket.count}
                       </span>
@@ -160,7 +160,7 @@ export function SubscriptionBreakdown({
   let cumulativeOffset = 0;
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(16,36,61,0.04)] flex flex-col">
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(11,31,58,0.04)] flex flex-col card-elevate">
       <div className="mb-3">
         <h3 className="text-sm font-semibold text-[#172B45]">{title}</h3>
         <p className="text-[11px] text-[#64748B] mt-0.5">{subtitle}</p>
